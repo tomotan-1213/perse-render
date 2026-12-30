@@ -1,0 +1,20 @@
+# 道具（setup.py が作る）
+.venv/
+.blender/
+__pycache__/
+.pytest_cache/
+
+# 個人の設定
+config.local.toml
+CLAUDE.local.md
+.claude/settings.local.json
+
+# 実際の案件（図面の流出防止）
+projects/*
+!projects/README.md
+
+# 生成物
+assets/cache/
+*.blend
+*.blend1
+*.exr
