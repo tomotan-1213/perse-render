@@ -1,4 +1,3 @@
 -r requirements.txt
 pytest>=8
 reportlab>=4  # デモ図面の PDF を作るときだけ使う
-shapely>=2    # 同上

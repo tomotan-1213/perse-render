@@ -14,7 +14,8 @@ projects/*
 !projects/README.md
 
 # 生成物
-assets/cache/
+assets/
 *.blend
 *.blend1
 *.exr
+work/

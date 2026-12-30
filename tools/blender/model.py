@@ -1,0 +1,60 @@
+"""寸法データからモデルを組み立て、保存し、できた物の頂点を測って書き出す。
+
+  blender --background --factory-startup --python tools/blender/model.py -- <案件>
+"""
+import json
+import sys
+from pathlib import Path
+
+import bpy
+
+sys.path.insert(0, str(Path(__file__).parent))
+import interior  # noqa: E402
+import structure  # noqa: E402
+
+
+def clean():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    u = bpy.context.scene.unit_settings
+    u.system, u.length_unit = "METRIC", "MILLIMETERS"
+
+
+def measure():
+    """保存したモデルを開き直した状態で、物ごとに頂点の座標(mm)を測る。"""
+    out = {}
+    for ob in bpy.data.objects:
+        if ob.type != "MESH" or not ob.get("tag"):
+            continue
+        co = [ob.matrix_world @ v.co for v in ob.data.vertices]
+        axes = [sorted({round(c[k] * 1000, 2) for c in co}) for k in range(3)]
+        faces = []
+        if ob["tag"] in ("wall", "opening"):       # 図面の線と比べるための、面の輪郭
+            for p in ob.data.polygons:
+                if ob.data.materials[p.material_index].name.endswith("#目地"):
+                    continue
+                faces.append([[round(co[i][k] * 1000, 2) for k in range(3)] for i in p.vertices])
+        curved = ob["tag"] in ("light",) or max(map(len, axes)) > 400
+        out[ob.name] = {"tag": ob["tag"], "min": [a[0] for a in axes], "max": [a[-1] for a in axes],
+                        "axes": [[a[0], a[-1]] for a in axes] if curved else axes, "faces": faces if ob["tag"] == "wall" else []}
+    return out
+
+
+if __name__ == "__main__":
+    project = Path(sys.argv[sys.argv.index("--") + 1]).resolve()
+    d = json.loads((project / "work" / "shapes.json").read_text(encoding="utf-8"))
+    scene = json.loads((project / "work" / "scene.json").read_text(encoding="utf-8"))
+    clean()
+    structure.build(d, scene)
+    interior.build(d, scene)
+    interior.lights(d)
+    extra = project / "extra.py"
+    if extra.exists():                              # 特殊な形は案件ごとの追加スクリプトで作る
+        ns = {"__name__": "extra", "building": d["building"], "shapes": d["shapes"], "scene": scene}
+        exec(compile(extra.read_text(encoding="utf-8"), str(extra), "exec"), ns)
+    (project / "model").mkdir(exist_ok=True)
+    path = project / "model" / "model.blend"
+    bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)
+    bpy.ops.wm.open_mainfile(filepath=str(path))
+    out = {"building_sha256": d["building_sha256"], "assumed": structure.DETAIL, "objects": measure()}
+    (project / "work" / "measured.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    print(f"モデル: 物 {len(out['objects'])} 個、面 {sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH'):,}")

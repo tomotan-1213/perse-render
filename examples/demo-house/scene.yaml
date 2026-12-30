@@ -1,0 +1,11 @@
+patterns:
+  オークの床: {kind: planks, width: 150, length: 1820, gap: 0.8, along: x}
+  玄関の床タイル: {kind: tiles, width: 600, height: 600, gap: 5, depth: 2}
+  外の床タイル: {kind: tiles, width: 600, height: 600, gap: 5, depth: 2}
+  水まわりの床タイル: {kind: tiles, width: 300, height: 600, gap: 3, depth: 1.5}
+  浴室の床タイル: {kind: tiles, width: 300, height: 300, gap: 4, depth: 2}
+  浴室の壁タイル: {kind: tiles, width: 600, height: 300, gap: 3, depth: 1.5}
+  白い壁タイル: {kind: tiles, width: 100, height: 100, gap: 3, depth: 1.5}
+  レッドシダーの羽目板: {kind: boards, width: 105, gap: 5, depth: 6, along: v}
+  灰色のブロック: {kind: tiles, width: 400, height: 200, gap: 9, depth: 4}
+  デッキの木: {kind: deck, width: 120, gap: 5, thickness: 30}

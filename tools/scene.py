@@ -1,0 +1,65 @@
+"""見た目のデータ scene.yaml の読み込み。仕上げの割り付け（床板・タイル1枚ずつ）も計算する。
+
+寸法データに無い見た目の決めごと（板を張る向き、材質、カメラ、時刻、添景）を扱う。
+書き方は .claude/skills/perse-render/references/scene-yaml.md。
+"""
+import json
+import random
+from pathlib import Path
+
+import yaml
+from shapely.geometry import Point, Polygon, box
+from shapely.ops import unary_union
+
+import building
+
+
+def pieces(poly, pat, name):
+    """床の形を、板やタイル1枚ずつに切り分ける。"""
+    x0, y0, x1, y1 = poly.bounds
+    r, out, g = random.Random(name), [], pat.get("gap", 0.6)
+    along = pat.get("along", "x")
+    if pat["kind"] == "planks":
+        w, L = pat["width"], pat["length"]
+        lo, hi, a0, a1 = (y0, y1, x0, x1) if along == "x" else (x0, x1, y0, y1)
+        cells, i = [], 0
+        while lo + i * w < hi:
+            s = a0 - r.uniform(0.15, 0.95) * L
+            while s < a1:
+                p, q = lo + i * w + g / 2, lo + (i + 1) * w - g / 2
+                cells.append(box(s + g / 2, p, s + L - g / 2, q) if along == "x" else box(p, s + g / 2, q, s + L - g / 2))
+                s += L
+            i += 1
+    else:
+        w, h = (pat["width"], pat["height"])
+        ox, oy = x0 + ((x1 - x0) % w) / 2 - w, y0 + ((y1 - y0) % h) / 2 - h
+        cells = [box(ox + i * w + g / 2, oy + j * h + g / 2, ox + (i + 1) * w - g / 2, oy + (j + 1) * h - g / 2)
+                 for i in range(int((x1 - x0) / w) + 3) for j in range(int((y1 - y0) / h) + 3)]
+    for c in cells:
+        for p in building.polys(c.intersection(poly)):
+            out.append({"ring": [list(q) for q in p.exterior.coords[:-1]], "grain": along if pat["kind"] == "planks" else ("x" if r.random() < 0.5 else "y")})
+    return out
+
+
+def prepare(project):
+    project = Path(project)
+    d = json.loads((project / "work" / "shapes.json").read_text(encoding="utf-8"))
+    f = project / "scene.yaml"
+    s = yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else {}
+    b, sh = d["building"], d["shapes"]
+    pat = s.get("patterns") or {}
+    s["patterns"] = pat
+    shape = lambda ps: unary_union([Polygon(p["rings"][0], p["rings"][1:]) for p in ps])
+    s["floors"], s["ceilings"] = {}, {}
+    for r, q in zip(b["rooms"], sh["rooms"]):
+        p = pat.get(r["finish"]["floor"])
+        if p:
+            s["floors"][r["name"]] = pieces(shape(q["floor"]), {**p, **({"kind": "tiles"} if p["kind"] != "planks" else {})}, r["name"])
+        c = shape(q["net"])
+        for o in b.get("lights", []):
+            t = b["light_types"][o["type"]]
+            if t["kind"] == "downlight":
+                c = c.difference(Point(o["at"]).buffer(t["diameter"] / 2, 16))
+        s["ceilings"][r["name"]] = [t for g in building.polys(c) for t in building.tris(g)]
+    (project / "work" / "scene.json").write_text(json.dumps(s, ensure_ascii=False, default=str), encoding="utf-8")
+    return s

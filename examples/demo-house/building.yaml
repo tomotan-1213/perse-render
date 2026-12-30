@@ -1,0 +1,362 @@
+# 南庭の平屋の寸法データ。図面 A-01〜A-08 だけから読み取った。
+# 長さは mm。x は東、y は北、z は上。原点は X1・Y1 の交点。高さの基準は項目ごとに FL または GL。
+
+name: 南庭の平屋
+
+site:
+  latitude: 35.0
+  longitude: 137.0
+  north: 0
+  boundary: [[-1500, -5310], [14500, -5310], [14500, 9690], [-1500, 9690]]
+
+levels: {FL: 550}
+
+grid:
+  x: {X1: 0, X2: 6370, X3: 8190, X4: 12740}
+  y: {Y1: 0, Y2: 1820, Y3: 5460, Y4: 8190}
+
+walls:
+  exterior:
+    path: [[0, 0], [6370, 0], [6370, 1820], [8190, 1820], [8190, 0], [12740, 0], [12740, 8190], [0, 8190]]
+    outside: 95
+    inside: 65
+  interior:
+    - {from: [6370, 1820], to: [6370, 8190], thickness: 130}     # X2。LDK・パントリーと、玄関・廊下・トイレの間
+    - {from: [8190, 1820], to: [8190, 8190], thickness: 130}     # X3。玄関・廊下・トイレと、主寝室・収納・洋室の間
+    - {from: [0, 5460], to: [6370, 5460], thickness: 130}        # Y3 の西側。LDK の北
+    - {from: [8190, 5460], to: [12740, 5460], thickness: 130}    # Y3 の東側。収納と洋室の間
+    - {from: [1820, 5460], to: [1820, 8190], thickness: 130}     # 浴室と洗面室の間
+    - {from: [4550, 5460], to: [4550, 8190], thickness: 130}     # 洗面室とパントリーの間
+    - {from: [6370, 6370], to: [8190, 6370], thickness: 130}     # 廊下とトイレの間
+    - {from: [8190, 4550], to: [12740, 4550], thickness: 130}    # 主寝室と収納の間
+  hanging:
+    - {from: [6370, 0], to: [8190, 0], bottom: 2900}             # ポーチの前面
+
+openings:
+  # 窓（外壁）
+  - {id: AW1-1, mark: AW1, center: [2730, 0], along: x, width: 3510, height: 2200, sill: 0, kind: sliding, panels: 4, color: 黒, glass: clear, note: LDK 南。引違い4枚建て、網戸なし。両端の2枚が外側、中の2枚が室内側}
+  - {id: AW2-1, mark: AW2, center: [5460, 0], along: x, width: 780, height: 2200, sill: 0, kind: fixed, color: 黒, glass: clear, note: LDK 南}
+  - {id: AW3-1, mark: AW3, center: [0, 4250], along: y, width: 780, height: 1170, sill: 1030, kind: casement, color: 黒, glass: clear, note: LDK 西。開く向きの印が図面で食い違う（conflicts）}
+  - {id: AW4-1, mark: AW4, center: [10465, 0], along: x, width: 1690, height: 1800, sill: 400, kind: sliding, panels: 2, color: 黒, glass: clear, note: 主寝室 南}
+  - {id: AW5-1, mark: AW5, center: [12740, 2275], along: y, width: 780, height: 1170, sill: 1030, kind: casement, color: 黒, glass: clear, note: 主寝室 東。東立面図の破線の頂点は北側}
+  - {id: AW5-2, mark: AW5, center: [12740, 6825], along: y, width: 780, height: 1170, sill: 1030, kind: casement, color: 黒, glass: clear, note: 洋室 東。東立面図の破線の頂点は北側}
+  - {id: AW6-1, mark: AW6, center: [10465, 8190], along: x, width: 1690, height: 1170, sill: 1030, kind: sliding, panels: 2, color: 黒, glass: clear, note: 洋室 北}
+  - {id: AW7-1, mark: AW7, center: [910, 8190], along: x, width: 730, height: 570, sill: 1430, kind: awning, color: 黒, glass: frosted, note: 浴室 北。型ガラス}
+  - {id: AW7-2, mark: AW7, center: [3185, 8190], along: x, width: 730, height: 570, sill: 1430, kind: awning, color: 黒, glass: frosted, note: 洗面室 北。型ガラス}
+  - {id: AW8-1, mark: AW8, center: [7280, 8190], along: x, width: 360, height: 770, sill: 1230, kind: casement, color: 黒, glass: frosted, note: トイレ 北。型ガラス。北立面図の破線の頂点は西側}
+  # 玄関ドア。下端は土間（FL-180）
+  - {id: AD1-1, mark: AD1, center: [7280, 1820], along: x, width: 940, height: 2330, sill: -180, kind: entrance, color: 木目（濃い茶）, hinge: east, swing: south, note: 片開き戸（断熱）。縦の取っ手 長さ 1200}
+  # 室内の戸
+  - {id: WD1-1, mark: WD1, center: [6370, 4550], along: y, width: 780, height: 2000, sill: 0, kind: hinged, color: オーク, glass: clear, hinge: north, swing: west, note: LDK と廊下の間。ガラス入り（透明）。LDK 側に開く}
+  - {id: WD2-1, mark: WD2, center: [2275, 5460], along: x, width: 780, height: 2000, sill: 0, kind: pocket, color: オーク, slide: east, note: LDK と洗面室の間}
+  - {id: WD2-2, mark: WD2, center: [5685, 5460], along: x, width: 780, height: 2000, sill: 0, kind: pocket, color: オーク, slide: west, note: LDK とパントリーの間}
+  - {id: WD3-1, mark: WD3, center: [7280, 6370], along: x, width: 780, height: 2000, sill: 0, kind: hinged, color: オーク, hinge: west, swing: south, note: トイレ。廊下側に開く}
+  - {id: WD3-2, mark: WD3, center: [8190, 4095], along: y, width: 780, height: 2000, sill: 0, kind: hinged, color: オーク, hinge: south, swing: east, note: 主寝室。主寝室側に開く}
+  - {id: WD4-1, mark: WD4, center: [8190, 5915], along: y, width: 730, height: 2000, sill: 0, kind: hinged, color: オーク, hinge: north, swing: east, note: 洋室。洋室側に開く}
+  - {id: WD5-1, mark: WD5, center: [1820, 6825], along: y, width: 650, height: 2000, sill: 0, kind: bath_fold, color: 白, note: 浴室と洗面室の間。樹脂の面材。平面図では南の端へ寄せ、折れ目が洗面室側に出る}
+  - {id: WD6-1, mark: WD6, center: [9555, 4550], along: x, width: 1650, height: 2000, sill: 0, kind: folding, color: 白, note: 収納の西側。両側へ開く。平面図では折れ目が収納側（北）に出る}
+  - {id: WD6-2, mark: WD6, center: [11375, 4550], along: x, width: 1650, height: 2000, sill: 0, kind: folding, color: 白, note: 収納の東側。両側へ開く。平面図では折れ目が収納側（北）に出る}
+
+rooms:
+  - name: LDK
+    area: [0, 0, 6370, 5460]
+    floor: 0
+    ceiling: 2500
+    finish: {floor: オークの床, base: 白い巾木, wall: 白い塗り壁, ceiling: 白いクロス}
+  - name: 主寝室
+    area: [8190, 0, 12740, 4550]
+    floor: 0
+    ceiling: 2400
+    finish: {floor: オークの床, base: 白い巾木, wall: 白いクロス, ceiling: 白いクロス}
+  - name: 収納
+    area: [8190, 4550, 12740, 5460]
+    floor: 0
+    ceiling: 2400
+    finish: {floor: オークの床, base: 白い巾木, wall: 白いクロス, ceiling: 白いクロス}
+  - name: 洋室
+    area: [8190, 5460, 12740, 8190]
+    floor: 0
+    ceiling: 2400
+    finish: {floor: オークの床, base: 白い巾木, wall: 白いクロス, ceiling: 白いクロス}
+  - name: 廊下
+    area: [6370, 3185, 8190, 6370]
+    floor: 0
+    ceiling: 2400
+    finish: {floor: オークの床, base: 白い巾木, wall: 白いクロス, ceiling: 白いクロス}
+  - name: 玄関
+    area: [6370, 1820, 8190, 3185]     # 北の端 y=3185 は壁ではなく床の段差の線
+    floor: -180
+    ceiling: 2400
+    finish: {floor: 玄関の床タイル, base: タイルの巾木, wall: 白いクロス, ceiling: 白いクロス}
+  - name: 洗面室
+    area: [1820, 5460, 4550, 8190]
+    floor: 0
+    ceiling: 2400
+    finish: {floor: 水まわりの床タイル, base: 白い巾木, wall: 白いクロス, ceiling: 白いクロス}
+  - name: トイレ
+    area: [6370, 6370, 8190, 8190]
+    floor: 0
+    ceiling: 2400
+    finish: {floor: 水まわりの床タイル, base: 白い巾木, wall: 白いクロス, ceiling: 白いクロス}
+  - name: パントリー
+    area: [4550, 5460, 6370, 8190]
+    floor: 0
+    ceiling: 2400
+    finish: {floor: オークの床, base: 白い巾木, wall: 白いクロス, ceiling: 白いクロス}
+  - name: 浴室
+    area: [0, 5460, 1820, 8190]
+    floor: 0
+    ceiling: 2200
+    finish: {floor: 浴室の床タイル, wall: 浴室の壁タイル, ceiling: 浴室の天井パネル}     # 巾木なし
+  - name: ポーチ
+    outdoor: true
+    area: [6370, 0, 8190, 1820]        # くぼみの中だけ。南へ 300 出る分は outdoor の「ポーチの床」
+    floor: -200
+    ceiling: 2350                      # GL+2900
+    finish: {floor: 外の床タイル, wall: レッドシダーの羽目板, ceiling: レッドシダーの羽目板}
+
+roof:
+  kind: gable
+  ridge_along: x
+  eave_height: 3400
+  slope: 0.4
+  thickness: 200
+  eaves: 900
+  verges: 450
+  seam: 455
+  finish: {top: 黒灰色の金属屋根, fascia: 屋根と同色の塗装, soffit: 白い軒裏}
+  gutter: {width: 105, pipe: 60, finish: 屋根と同色の塗装}
+foundation: {top: 400, finish: 基礎のモルタル}
+exterior_finish: 明るい灰色の塗り壁
+
+outdoor:
+  - {name: ウッドデッキ, kind: deck, area: [910, -1915, 4550, -95], top: 500, finish: デッキの木}
+  - {name: ポーチの床, kind: slab, area: [6370, -300, 8190, 0], top: 350, finish: 外の床タイル}
+  - {name: ポーチの段, kind: slab, area: [6370, -600, 8190, -300], top: 175, finish: 外の床タイル}
+  - {name: アプローチ, kind: paving, area: [6580, -5310, 7980, -600], top: 0, finish: 外の床タイル}
+  - {name: 駐車場, kind: paving, area: [9740, -5310, 12740, -310], top: 0, finish: 駐車場のコンクリート}
+  # 建物まわりの砂利。壁の外の仕上げ面から 300
+  - {name: 砂利 南西, kind: gravel, area: [-395, -395, 6370, -95], top: 0, finish: 砂利}
+  - {name: 砂利 南東の西側, kind: gravel, area: [8190, -395, 9740, -95], top: 0, finish: 砂利}
+  - {name: 砂利 駐車場の北, kind: gravel, area: [9740, -310, 12740, -95], top: 0, finish: 砂利}
+  - {name: 砂利 南東の角, kind: gravel, area: [12740, -395, 13135, -95], top: 0, finish: 砂利}
+  - {name: 砂利 西, kind: gravel, area: [-395, -95, -95, 8285], top: 0, finish: 砂利}
+  - {name: 砂利 東, kind: gravel, area: [12835, -95, 13135, 8285], top: 0, finish: 砂利}
+  - {name: 砂利 北, kind: gravel, area: [-395, 8285, 13135, 8585], top: 0, finish: 砂利}
+  # 芝。敷地の残り全部（重ならないように分けた）
+  - {name: 芝 南の庭, kind: lawn, area: [-1500, -5310, 6580, -600], top: 0, finish: 芝}
+  - {name: 芝 南の庭の北側, kind: lawn, area: [-1500, -600, 6370, -395], top: 0, finish: 芝}
+  - {name: 芝 アプローチと駐車場の間, kind: lawn, area: [7980, -5310, 9740, -600], top: 0, finish: 芝}
+  - {name: 芝 駐車場の北西, kind: lawn, area: [8190, -600, 9740, -395], top: 0, finish: 芝}
+  - {name: 芝 駐車場の東, kind: lawn, area: [12740, -5310, 14500, -395], top: 0, finish: 芝}
+  - {name: 芝 西, kind: lawn, area: [-1500, -395, -395, 8585], top: 0, finish: 芝}
+  - {name: 芝 東, kind: lawn, area: [13135, -395, 14500, 8585], top: 0, finish: 芝}
+  - {name: 芝 北, kind: lawn, area: [-1500, 8585, 14500, 9690], top: 0, finish: 芝}
+  - {name: 前面道路, kind: road, area: [-3000, -11310, 16000, -5310], top: -50, finish: アスファルト}
+  - {name: ブロック塀, kind: fence, path: [[14500, -2310], [14500, 9690], [-1500, 9690], [-1500, -2310]], height: 1200, thickness: 120, side: inside, finish: 灰色のブロック}
+  - {name: 株立ちの木, kind: tree, center: [5300, -2900], size: [2200, 2200, 3500], note: シマトネリコ程度の常緑。幹 3〜4 本}
+  - {name: 低木, kind: shrub, centers: [[200, -4800], [900, -4800], [1600, -4800], [2300, -4800], [3000, -4800], [3700, -4800], [4400, -4800]], size: [600, 600, 600], note: 7株。700 間隔。常緑}
+  - {name: 普通車, kind: car, center: [11240, -2710], size: [1800, 4600, 1500], finish: 車の色, note: 工事に含まない}
+
+fixtures:
+  - {name: アイランドキッチン, kind: island, center: [3950, 3595], size: [2400, 900, 850], bottom: 0, facing: north, room: LDK, finish: {top: 灰色の人造大理石, front: オーク}, note: 天板の厚さ 30}
+  - {name: 背面カウンター, kind: counter, center: [3950, 5170], size: [2400, 450, 850], bottom: 0, facing: south, room: LDK, finish: {top: 灰色の人造大理石, front: オーク}, note: 天板の厚さ 30。扉は幅 600 が4枚。展開図では床から 80 の高さに下端の線}
+  - {name: IH, kind: ih, center: [4650, 5170], size: [560, 400, 5], bottom: 850, facing: south, room: LDK, finish: {top: 黒いガラス}, note: 背面カウンターの天板の上}
+  - {name: レンジフード, kind: hood, center: [4650, 5145], size: [900, 500, 800], bottom: 1700, facing: south, room: LDK, finish: {main: ステンレス}, note: 上端は天井}
+  - {name: 木の棚, kind: shelf, center: [3400, 5270], size: [1300, 250, 30], bottom: 1450, facing: south, room: LDK, finish: {main: オーク}}
+  - {name: 背面カウンターの壁タイル, kind: wall_tile, center: [3950, 5390], size: [2400, 10, 600], bottom: 850, facing: south, room: LDK, finish: {main: 白い壁タイル}, note: カウンターの天板から FL+1450 まで}
+  - {name: 洗面台, kind: vanity, center: [3185, 7850], size: [1200, 550, 800], bottom: 0, facing: south, room: 洗面室, finish: {top: 白い洗面台, front: 白い洗面台}, note: 北の窓の下。平面図では中央に丸い洗面器}
+  - {name: 洗濯機置き場, kind: washer_pan, center: [4165, 5845], size: [640, 640, 60], bottom: 0, room: 洗面室, finish: {main: 白い樹脂}, note: 防水パン。洗濯機は図面に無い}
+  - {name: 浴槽, kind: bathtub, center: [910, 7685], size: [1620, 810, 550], bottom: 0, room: 浴室, finish: {main: 白い浴槽}}
+  - {name: 便器, kind: toilet, center: [7280, 7775], size: [400, 700, 750], bottom: 0, facing: south, room: トイレ, finish: {main: 白い陶器}}
+
+furniture:
+  - {name: TVボード, kind: tv_board, center: [265, 1750], size: [400, 1800, 450], bottom: 0, facing: east, room: LDK, finish: {main: オーク}, note: 西の壁付け}
+  - {name: テレビ, kind: tv, center: [95, 1750], size: [60, 1440, 820], bottom: 600, facing: east, room: LDK, finish: {main: テレビの黒}, note: 65型の壁掛け。展開図だけにある}
+  - {name: ローテーブル, kind: low_table, center: [1700, 1750], size: [550, 1000, 380], bottom: 0, room: LDK, finish: {main: オーク}}
+  - {name: ソファ, kind: sofa, center: [2900, 1750], size: [900, 2100, 750], bottom: 0, facing: west, room: LDK, finish: {main: 灰色の布}}
+  - {name: ダイニングテーブル, kind: dining_table, center: [4900, 1500], size: [1600, 850, 720], bottom: 0, room: LDK, finish: {main: オーク}, note: 平面図では「食卓」}
+  - {name: 椅子 南西, kind: chair, center: [4500, 850], size: [450, 450, 780], bottom: 0, facing: north, room: LDK, finish: {main: オーク}, note: 座面の高さ 430}
+  - {name: 椅子 南東, kind: chair, center: [5300, 850], size: [450, 450, 780], bottom: 0, facing: north, room: LDK, finish: {main: オーク}, note: 座面の高さ 430}
+  - {name: 椅子 北西, kind: chair, center: [4500, 2150], size: [450, 450, 780], bottom: 0, facing: south, room: LDK, finish: {main: オーク}, note: 座面の高さ 430}
+  - {name: 椅子 北東, kind: chair, center: [5300, 2150], size: [450, 450, 780], bottom: 0, facing: south, room: LDK, finish: {main: オーク}, note: 座面の高さ 430}
+  - {name: ラグ, kind: rug, center: [1750, 1750], size: [2000, 2400, 10], bottom: 0, room: LDK, finish: {main: 生成りのラグ}, note: 平面図には描かれていない}
+  - {name: ベッド, kind: bed, center: [11650, 2275], size: [2050, 1600, 450], bottom: 0, facing: west, room: 主寝室, finish: {main: 白と灰色の寝具}, note: 枕は東}
+  - {name: 机, kind: desk, center: [11000, 7825], size: [1200, 600, 720], bottom: 0, facing: south, room: 洋室, finish: {main: オーク}, note: 北の壁付け}
+  - {name: 冷蔵庫, kind: fridge, center: [4965, 7775], size: [700, 700, 1820], bottom: 0, facing: south, room: パントリー, finish: {main: 冷蔵庫の色}, note: 別途}
+
+light_types:
+  DL1: {kind: downlight, diameter: 100, lumen: 540, kelvin: 2700}
+  DL2: {kind: downlight, diameter: 100, lumen: 540, kelvin: 2700, note: 防湿}
+  PD1: {kind: pendant, diameter: 300, lumen: 810, kelvin: 2700, bottom: 1450}
+  PD2: {kind: pendant, diameter: 200, lumen: 540, kelvin: 2700, bottom: 1700}
+  CL1: {kind: ceiling, diameter: 500, lumen: 3200, kelvin: 2700}
+lights:
+  - {type: DL1, at: [1300, 900]}      # LDK
+  - {type: DL1, at: [1300, 2600]}
+  - {type: DL1, at: [3000, 900]}
+  - {type: DL1, at: [3000, 2600]}
+  - {type: DL1, at: [3000, 4500]}
+  - {type: DL1, at: [4900, 4500]}
+  - {type: DL1, at: [9500, 1200]}     # 主寝室
+  - {type: DL1, at: [11500, 1200]}
+  - {type: DL1, at: [9500, 3300]}
+  - {type: DL1, at: [11500, 3300]}
+  - {type: DL1, at: [7280, 3900]}     # 廊下
+  - {type: DL1, at: [7280, 5500]}
+  - {type: DL2, at: [7280, 900]}      # ポーチ
+  - {type: DL2, at: [7280, 2500]}     # 玄関
+  - {type: DL2, at: [910, 6825]}      # 浴室
+  - {type: DL2, at: [3185, 6825]}     # 洗面室
+  - {type: DL2, at: [5460, 6825]}     # パントリー
+  - {type: DL2, at: [7280, 7280]}     # トイレ
+  - {type: PD1, at: [4500, 1500]}     # 食卓の上
+  - {type: PD1, at: [5300, 1500]}
+  - {type: PD2, at: [3350, 3595]}     # アイランドキッチンの上
+  - {type: PD2, at: [4550, 3595]}
+  - {type: CL1, at: [10465, 6825]}    # 洋室
+
+electrical:
+  - {kind: outlet, at: [65, 2850], face: east, height: 250}      # LDK 西の壁。TVボードの北
+  - {kind: outlet, at: [6305, 1500], face: west, height: 250}    # LDK 東の壁
+  - {kind: switch, at: [6305, 3900], face: west, height: 1200}   # LDK 東の壁。WD1 の南
+
+details: {baseboard: [60, 9], casing: [25, 10], window_frame: 40}
+
+finishes:
+  オークの床: オーク複合フローリング 幅150
+  白い巾木: 木製白 H60
+  タイルの巾木: タイル H60
+  白い塗り壁: 白の塗り壁（薄塗り）
+  白いクロス: 白のクロス
+  玄関の床タイル: 磁器質タイル 600×600 灰色
+  水まわりの床タイル: 磁器質タイル 300×600 白
+  浴室の床タイル: 磁器質タイル 300×300 灰色
+  浴室の壁タイル: 磁器質タイル 300×600 白
+  浴室の天井パネル: 白のパネル
+  白い壁タイル: 白の磁器質タイル 100×100、目地 3
+  黒灰色の金属屋根: ガルバリウム鋼板 立平葺き、働き幅 455、黒に近い灰色（つや消し）
+  屋根と同色の塗装: 屋根と同色（破風・鼻隠し 見付 200、軒樋 半丸 105、竪樋 φ60）
+  白い軒裏: 白の塗装板
+  明るい灰色の塗り壁: 塗り壁（細かい砂目のコテ仕上げ）、白に近い明るい灰色
+  レッドシダーの羽目板: レッドシダー羽目板、幅 105、縦張り（天井は東西方向）
+  基礎のモルタル: モルタル金ゴテ、灰色
+  外の床タイル: 磁器質タイル 600×600、灰色、目地 5
+  デッキの木: 木材 幅 120・厚さ 30、すき間 5、濃い茶（板は東西方向）
+  駐車場のコンクリート: コンクリート金ゴテ
+  芝: 芝
+  砂利: 砂利（建物まわり 300）
+  アスファルト: アスファルト舗装
+  灰色のブロック: ブロック塀、厚さ 120、灰色
+  オーク: オーク
+  灰色の人造大理石: 灰色の人造大理石 厚さ 30
+  ステンレス: ステンレス
+  白い洗面台: 白、面材 白
+  白い浴槽: 白
+  白い陶器: 白
+  灰色の布: 灰色の布張り
+  生成りのラグ: 生成り
+  白と灰色の寝具: 寝具は白と灰色
+  白い樹脂: 図面に記載なし（仮。防水パン）
+  黒いガラス: 図面に記載なし（仮。IH）
+  テレビの黒: 図面に記載なし（仮。黒）
+  冷蔵庫の色: 図面に記載なし（仮。白）
+  車の色: 図面に記載なし（仮。灰色）
+
+views:
+  - {sheet: A-02_配置図, kind: plan, origin: [13000, 14500], u: +x, v: +y, range: [8000, 3000, 29200, 26300]}
+  - {sheet: A-03_平面図, kind: plan, origin: [4000, 4100], u: +x, v: +y, range: [2400, 1400, 18180, 13800]}
+  - {sheet: A-07_天井伏図・照明, kind: plan, origin: [3000, 3000], u: +x, v: +y, range: [1800, 2300, 16500, 12200]}
+  # 南・北・東・西の立面図
+  - {sheet: A-04_立面図, kind: elevation, origin: [4000, 18500], u: +x, v: +z, range: [2400, 16200, 19300, 24200], at: -95}
+  - {sheet: A-04_立面図, kind: elevation, origin: [35240, 18500], u: -x, v: +z, range: [20900, 16200, 37900, 24200], at: 8285}
+  - {sheet: A-04_立面図, kind: elevation, origin: [6200, 7000], u: +y, v: +z, range: [3700, 4700, 17200, 12600], at: 12835}
+  - {sheet: A-04_立面図, kind: elevation, origin: [33000, 7000], u: -y, v: +z, range: [23200, 4700, 36700, 12600], at: -95}
+  # A-A' 断面図。西を見る
+  - {sheet: A-05_断面図, kind: section, origin: [6000, 6000], u: +y, v: +z, range: [3200, 4600, 18700, 11700], at: 2730}
+  # LDK の展開図。A 面（北を見る）・B 面（東）・C 面（南）・D 面（西）。床の線が FL なので、GL はその 550 下
+  - {sheet: A-06_LDK展開図, kind: interior, origin: [1685, 8200], u: +x, v: +z, range: [800, 7600, 8300, 11500], at: 5395}
+  - {sheet: A-06_LDK展開図, kind: interior, origin: [17145, 8200], u: -y, v: +z, range: [11100, 7600, 17400, 11500], at: 6305}
+  - {sheet: A-06_LDK展開図, kind: interior, origin: [8055, 2450], u: -x, v: +z, range: [1100, 1850, 8300, 5700], at: 65}
+  - {sheet: A-06_LDK展開図, kind: interior, origin: [11685, 2450], u: +y, v: +z, range: [11100, 1850, 17400, 5700], at: 65}
+
+sources:
+  site.latitude: {sheet: A-01, how: 記載, note: 図面の上が真北、北緯 35.0°・東経 137.0°}
+  site.boundary: {sheet: A-02, how: 計算, note: 東西 1500+12740+1760=16000、南北 5310+8190+1500=15000}
+  levels.FL: {sheet: A-01, how: 記載, note: FL＝GL+550。A-02・A-04・A-05 と一致}
+  grid: {sheet: A-03, how: 記載, note: X は 6370+1820+4550=12740、Y は 1820+3640+2730=8190}
+  walls.exterior.path: {sheet: A-03, how: 記載, note: 通り芯の寸法。ポーチのくぼみは X2〜X3・Y1〜Y2}
+  walls.exterior.outside: {sheet: A-01, how: 記載, note: 外壁 160（芯から外 95・内 65）}
+  walls.interior: {sheet: A-03, how: 記載, note: 浴室などの間仕切りは 1820+2730+1820、収納・トイレは 4550+910+910+1820。厚さは A-01}
+  walls.hanging: {sheet: A-05, how: 記載, note: ポーチの天井は GL+2900 の水平、垂れ壁の下端も同じ}
+  openings.width: {sheet: A-01, how: 記載, note: 建具表の W・H・下端。A-03・A-04・A-06 と一致}
+  openings.center: {sheet: A-03, how: 計算, note: 穴の端までの寸法と幅から求めた。1列ごとの合計は通り芯の寸法と一致}
+  openings.sill: {sheet: A-01, how: 記載, note: AD1 は「土間」なので FL-180}
+  openings.hinge: {sheet: A-03, how: 記載, note: 扇形の中心と開いた戸の線}
+  openings.slide: {sheet: A-03, how: 記載, note: 引き込む側の破線}
+  rooms.area: {sheet: A-03, how: 計算, note: 壁の芯。玄関と廊下の境は Y2 から 1365}
+  rooms.ceiling: {sheet: A-01, how: 記載, note: A-05・A-07 と一致。ポーチは GL+2900-550=2350}
+  rooms.finish: {sheet: A-01, how: 記載, note: 内部仕上表。収納は主寝室と同じ}
+  roof: {sheet: A-01, how: 記載, note: 棟高は 3400+4095×0.4=5038 で A-04・A-05 と一致}
+  roof.eave_height: {sheet: A-04, how: 記載, note: 550+2850}
+  roof.gutter: {sheet: A-01, how: 記載, note: 竪樋は A-04 の南北の立面図に各2本、中心 X=-50 と X=12790（線から測った）}
+  foundation: {sheet: A-01, how: 記載, note: GL+400 まで}
+  outdoor.ウッドデッキ: {sheet: A-02, how: 記載, note: 出は 1820（壁の外の面から）。高さ GL+500 は A-03・A-05 と一致}
+  outdoor.ポーチの床: {sheet: A-02, how: 記載, note: 奥行き 300 と 300 は A-03}
+  outdoor.アプローチ: {sheet: A-02, how: 計算, note: 5300+1280=6580、+1400=7980}
+  outdoor.駐車場: {sheet: A-02, how: 計算, note: 7980+1760=9740、+3000=12740、奥行き 5000}
+  outdoor.ブロック塀: {sheet: A-02, how: 計算, note: 南の端から 3000 控える}
+  outdoor.前面道路: {sheet: A-02, how: 記載, note: 幅 6000、GL-50。東西の長さは描かれた線の範囲（仮）}
+  outdoor.株立ちの木: {sheet: A-08, how: 記載, note: 低木・普通車も同じ表。位置は A-02 と一致}
+  fixtures: {sheet: A-08, how: 記載, note: 位置と大きさは A-03・A-06 の線と一致}
+  fixtures.背面カウンターの壁タイル: {sheet: A-01, how: 計算, note: 1450-850=600。左右の範囲は仮}
+  furniture: {sheet: A-08, how: 記載, note: 位置と大きさは A-03 の線と一致}
+  furniture.テレビ: {sheet: A-06, how: 仮定, note: 幅・高さ・位置は D 面の線から測った。奥行きは仮}
+  light_types: {sheet: A-07, how: 記載, note: 吊り下げの下端は表の下の注記}
+  lights: {sheet: A-07, how: 記載, note: 位置の表。図の印の中心と全数一致}
+  electrical: {sheet: A-06, how: 計算, note: 西のコンセントは 65+2785=2850。東の壁の2つは線から測った（間隔 2400 は記載）}
+  details: {sheet: A-01, how: 記載, note: 巾木の厚さ 9 は A-06}
+
+assumptions:
+  # 位置・大きさ
+  - {item: テレビの大きさと位置, value: 幅 1440・高さ 820・下端 FL+600・中心 Y=1750, why: 展開図 D 面に絵だけがあり、寸法が無い。線を測った}
+  - {item: テレビの奥行き, value: 60, why: 図面に無い。壁掛け金具を含む一般的な厚さ}
+  - {item: LDK 東の壁のスイッチとコンセントの位置, value: Y=3900 と Y=1500, why: 展開図 B 面には2つの間隔 2400 だけが書かれ、壁の端からの寸法が無い。線を測った}
+  - {item: LDK 以外の部屋のコンセントとスイッチ, value: 書いていない, why: 図面に無い（展開図は LDK だけ）}
+  - {item: IH の大きさと前後の位置, value: 560×400・厚さ 5・カウンターの奥行きの中央, why: 図面には中心 X=4650 だけがある}
+  - {item: 背面カウンターの壁タイルの左右の範囲と厚さ, value: カウンターと同じ幅 2400・厚さ 10, why: 図面には上下の範囲だけがある}
+  - {item: キッチンの流しと蛇口の位置, value: 書いていない, why: 図面に描かれていない。A-08 に「蛇口は指定なし」とある}
+  - {item: 竪樋の位置, value: 南北の壁の前に2本ずつ（X=-50 と X=12790）で計4本, why: 立面図に線はあるが寸法が無い。壁からの離れは分からない。書く項目が無いので sources にだけ残した}
+  - {item: ウッドデッキの脚, value: 90 角・南北の2列（Y=-1810 と Y=-855）, why: 断面図の線を測った。東西の間隔は図面に無い。書く項目が無い}
+  - {item: 駐車場・アプローチ・芝・砂利の上面, value: GL±0, why: 図面には「敷地は平ら」とだけあり、個別の高さが無い}
+  - {item: 芝の範囲, value: 建物・砂利・舗装・段を除いた敷地の残り全部, why: 配置図には「芝」の文字だけがあり、境の線が無い}
+  - {item: 砂利の範囲, value: 外壁の仕上げ面から 300 の帯。デッキの下も含む, why: 仕上表に「建物まわり 300」とだけあり、配置図に描かれていない。測り始めの面が書かれていない}
+  - {item: 道路の東西の長さ, value: X=-3000 から 16000, why: 配置図に描かれた線の範囲。実際はもっと続く}
+  - {item: 浴室・洗面室・トイレの床の高さ, value: FL±0, why: 平面図に高さの印が無い。建具表の下端は FL+0}
+  # 向き・開き方
+  - {item: アイランドキッチンの扉の向き, value: 北（背面カウンター側）, why: 図面に無い。作業する側を正面とした}
+  - {item: TVボード・テレビ・背面カウンター・洗面台・便器・机・冷蔵庫の向き, value: 背にした壁の反対側, why: 図面に無い。冷蔵庫は北と西の壁に接しているが、入口のある南を正面とした}
+  - {item: ベッドの向き, value: 西, why: 枕が東なので足元の側を正面とした}
+  - {item: 縦すべり出し窓の吊元, value: 書いていない, why: 図面の破線の向きが食い違う。閉じた状態なら見た目に影響しない}
+  # 色・仕上げ
+  - {item: 椅子の仕上げ, value: オーク, why: 配置表に材料が無い。食卓に合わせた}
+  - {item: テレビ・冷蔵庫・車・IH・防水パンの色, value: 黒・白・灰色・黒・白, why: 図面に無い}
+  - {item: 木と低木の樹種, value: finish を書いていない, why: 図面は「シマトネリコ程度の常緑」「常緑」まで}
+  - {item: ポーチ前面の垂れ壁の仕上げ, value: 外壁と同じ塗り壁, why: 仕上表の羽目板は「ポーチの壁3面・天井」だけ}
+  - {item: ポーチの袖壁のうち羽目板にする範囲, value: くぼみの内側の面だけ, why: 南を向く小口の仕上げが書かれていない。外壁と同じとした}
+  - {item: 玄関の段差の縁（上がり框）の材料, value: 書いていない, why: 図面に無い}
+  - {item: フローリングの張る向きと、室内のタイルの目地の幅・割り付け, value: 書いていない, why: 図面に無い（目地の幅があるのは外の床タイル 5 と背面カウンターの壁タイル 3 だけ）}
+  - {item: ペンダントの形・色・吊りコード、天井直付け照明の高さ, value: 書いていない, why: 図面には直径・明るさ・色温度・下端だけがある}
+  - {item: 窓のガラス, value: 備考の無い窓は透明, why: 建具表で型ガラスと書かれたのは AW7 と AW8 だけ}
+
+conflicts:
+  - {item: 冷蔵庫が工事に含まれるか, values: A-08 では「設備（工事に含む）」の表にあり、同じ行の備考は「工事に含まない」・名前に「別途」。備考に従い furniture に入れた}
+  - {item: AW3（LDK 西の縦すべり出し窓）の開く向き, values: 破線の頂点が A-04 西立面図では南側（Y=3900）、A-05 断面図と A-06 展開図 D 面では北側（Y=4600）。どちらも採用していない}
+  - {item: AW7（浴室・洗面室の窓）の開き方, values: A-01 は「すべり出し」、A-04 北立面図の破線は横に頂点がある縦すべり出しの描き方。建具表に従い awning とした}
+  - {item: 窓の室内側の木枠, values: A-01 は「室内側の窓と戸の枠は木製、見付 25」、A-06 展開図では戸だけに枠があり、窓（AW1・AW2・AW3）には無い。A-01 に従う}
+  - {item: 東立面図のデッキと段, values: A-02・A-03 ではデッキとポーチの床・段が外壁より南に出ていて東から見えるはずだが、A-04 東立面図に描かれていない（西立面図にはデッキがある）。A-02・A-03 に従う}
+  - {item: 樋, values: A-01 に軒樋 105 と竪樋 φ60 があるが、A-04 では軒樋がどの面にも無く、竪樋は南北の立面図だけで東西に無い。A-01 に従う}
+  - {item: 駐車場の北側の砂利の幅, values: A-01 は建物まわり 300、A-02 では外壁の面（Y=-95）から駐車場の端（Y=-310）まで 215 しか無い。A-02 に従い、そこだけ 215 とした}
+  - {item: テレビ, values: A-06 展開図 D 面に 65型があるが、A-08 の家具の表と A-03 平面図に無い。A-06 に従い入れた}
+  - {item: 断面図の WD5, values: A-03 では洗面室の西の壁に WD5 があり、西を見る A-05 断面図から見えるはずだが描かれていない。A-03 に従う}
+  - {item: ラグ, values: A-08 の表にあるが A-03 平面図に描かれていない。A-08 に従い入れた}
