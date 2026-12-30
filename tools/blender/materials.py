@@ -25,6 +25,10 @@ BASE = {
     "@ステンレス": {"color": "#b4b4b3", "rough": 0.28, "metal": 1, "bevel": 0.8}, "@造作の木": {"color": "#4a3527", "rough": 0.45, "bevel": 1},
     "@襖の縁": {"color": "#1f1a17", "rough": 0.3, "bevel": 1}, "@襖の引手": {"color": "#3a3128", "rough": 0.35, "metal": 0.8}, "@障子紙": {"kind": "paper", "color": "#f1ede2"},
     "@段鼻": {"color": "#4c4b49", "rough": 0.7}, "@手すり": {"color": "#8f9091", "rough": 0.3, "metal": 1, "bevel": 1}, "@手すり子": {"color": "#8f9091", "rough": 0.3, "metal": 1}, "@板ガラス": {"kind": "glass"},
+    "@湯": {"kind": "water"}, "@湯の底": {"color": "#4f5552", "rough": 0.8, "mottle": 0.08, "mottle_scale": 3}, "@鏡": {"color": "#f2f3f2", "rough": 0.0, "metal": 1},
+    "@鳥の子": {"color": "#ece7da", "rough": 0.9}, "@障子紙の白": {"color": "#efeadd", "rough": 0.95}, "@軸の裂地": {"color": "#7a7460", "rough": 0.9, "grain": [1.2, 0.2]}, "@焼き物": {"color": "#5b4a3c", "rough": 0.45, "mottle": 0.1, "mottle_scale": 14},
+    "@本0": {"color": "#6b2f2a", "rough": 0.7}, "@本1": {"color": "#d8d0bd", "rough": 0.8}, "@本2": {"color": "#2f4250", "rough": 0.7}, "@本3": {"color": "#8a7a55", "rough": 0.75},
+    "@ボトル0": {"color": "#e8e4da", "rough": 0.35}, "@ボトル1": {"color": "#5a4636", "rough": 0.35},
     "@ペンダントの外側": {"color": "#23241f", "rough": 0.4, "metal": 0.2}, "@ペンダントの内側": {"color": "#efeee9", "rough": 0.6},
 }
 
@@ -209,6 +213,23 @@ def tint(mat, hue=0.0, sat=1.0, val=1.0):
             t.links.new(a, h.inputs["Color"]), t.links.new(h.outputs[0], b)
 
 
+def water(mat, r):
+    """湯の面。屈折と反射にさざ波を付ける。影の光は素通りさせ、水の底が真っ黒にならないようにする。"""
+    n = Nodes(mat)
+    pos = n("ShaderNodeNewGeometry").outputs["Position"]
+    a = n("ShaderNodeTexNoise", {"Vector": pos, "Scale": 5.0, "Detail": 2.0, "Distortion": 0.8}).outputs[0]
+    b = n("ShaderNodeTexNoise", {"Vector": pos, "Scale": 17.0, "Detail": 2.0}).outputs[0]
+    h = n.math("ADD", n.math("MULTIPLY", a, r.get("wave", 6) / 1000), n.math("MULTIPLY", b, r.get("wave", 6) / 6000))
+    nor = n("ShaderNodeBump", {"Height": h, "Distance": 1.0, "Strength": 1.0}).outputs[0]
+    tint = (*linear(r.get("color", "#cfe3dc")), 1)
+    see = n("ShaderNodeBsdfRefraction", {"Color": tint, "Roughness": 0.0, "IOR": 1.333, "Normal": nor}).outputs[0]
+    refl = n("ShaderNodeBsdfGlossy", {"Color": (1, 1, 1, 1), "Roughness": 0.0, "Normal": nor}).outputs[0]
+    real = n("ShaderNodeMixShader", {0: n("ShaderNodeFresnel", {"IOR": 1.333, "Normal": nor}).outputs[0], 1: see, 2: refl}).outputs[0]
+    lp = n("ShaderNodeLightPath")
+    soft = n.math("MAXIMUM", lp.outputs["Is Shadow Ray"], lp.outputs["Is Diffuse Ray"])
+    n.out(n("ShaderNodeMixShader", {0: soft, 1: real, 2: n("ShaderNodeBsdfTransparent", {"Color": tint}).outputs[0]}).outputs[0])
+
+
 def paper(mat, color):
     """障子紙。半分は裏へ光が抜ける。"""
     n = Nodes(mat)
@@ -224,6 +245,8 @@ def make(mat, r, root):
     kind = r.get("kind", "surface")
     if kind == "surface":
         surface(mat, r, root)
+    elif kind == "water":
+        water(mat, r)
     elif kind == "paper":
         paper(mat, r["color"])
     else:

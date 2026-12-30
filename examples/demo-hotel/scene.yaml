@@ -1,0 +1,132 @@
+# 見た目（材質・視点・光・添景）。建物の形と寸法は building.yaml にあり、ここでは変えない。
+patterns:
+  大理石調タイル 600角 ベージュ: {kind: tiles, width: 600, height: 600, gap: 2, depth: 1}
+  オーク複合フローリング 幅150: {kind: planks, width: 150, length: 1820, gap: 1.2, along: x}
+  タイルカーペット 茶: {kind: tiles, width: 500, height: 500, gap: 1, depth: 1}
+  磁器タイル 灰: {kind: tiles, width: 300, height: 600, gap: 3, depth: 1.5}
+  磁器タイル 白: {kind: tiles, width: 300, height: 300, gap: 3, depth: 1.5}
+  磁器タイル 灰（床から天井まで）: {kind: tiles, width: 600, height: 300, gap: 3, depth: 1.5}
+  鉄平石: {kind: tiles, width: 600, height: 300, gap: 6, depth: 3}
+  御影石 バーナー仕上げ: {kind: tiles, width: 900, height: 450, gap: 4, depth: 2}
+  杉板 こげ茶: {kind: boards, width: 105, gap: 4, depth: 5, along: v}
+  杉柾の天井板: {kind: planks, width: 455, length: 3800, gap: 3, along: x}
+  畳: {kind: tiles, width: 934, height: 918, gap: 1.5, depth: 1}
+
+# 障子・襖の開け具合（0 は閉、1 は全開）。名前は「階 部屋番号 建具の記号」で、* が使える
+opened:
+  "5F 03 S1*": 0.92
+
+materials:
+  吹付タイル 淡いグレージュ: {color: "#bdb2a2", rough: 0.85, grain: [3.5, 0.7], mottle: 0.02, mottle_scale: 0.4}
+  漆喰調塗り壁 白: {color: "#ebe8e1", rough: 0.92, trowel: [170, 1.0], grain: [2.2, 0.22], mottle: 0.012}
+  コンクリート打放し: {color: "#a3a19b", tex: concrete_floor_worn_001, mono: 0.7, contrast: 0.7, rough: 0.9, grain: [1.5, 0.3]}
+  いぶし瓦 桟瓦葺き: {color: "#4b4e52", rough: 0.42, metal: 0.25, var: 0.14, grain: [3, 0.1]}
+  いぶし瓦: {color: "#4b4e52", rough: 0.42, metal: 0.25, var: 0.14, grain: [3, 0.1]}
+  杉板 こげ茶: {color: "#5a3f2c", tex: black_walnut_veneer_02, mono: 0.75, contrast: 0.8, rough: 0.62, var: 0.2, relief: 0.3, joint: "#1d120b"}
+  ガルバリウム鋼板 立てはぜ葺き 黒: {color: "#2b2d2f", rough: 0.42, trowel: [420, 1.2], swirl: 0.2, mottle: 0.02, bevel: 1}
+  シート防水 灰: {color: "#8f908e", rough: 0.85, mottle: 0.03}
+  アルミ 濃茶: {color: "#33291f", rough: 0.38, metal: 0.3, bevel: 1}
+  サッシ アルミ 濃茶: {color: "#33291f", rough: 0.38, metal: 0.3, bevel: 0.8}
+  サッシ アルミ 白: {color: "#e6e5e1", rough: 0.4, bevel: 0.8}
+  サッシ ステンレス ヘアライン: {color: "#b4b4b3", rough: 0.3, metal: 1, bevel: 0.8}
+  戸 アルミ 濃茶: {color: "#33291f", rough: 0.38, metal: 0.3, bevel: 0.8}
+  戸 アルミ 白: {color: "#e6e5e1", rough: 0.4, bevel: 0.8}
+  戸 木目 こげ茶: {color: "#4b3729", tex: black_walnut_veneer_02, mono: 0.6, rough: 0.5, var: 0.06, relief: 0.2, bevel: 1}
+  戸 塗装 ライトグレー: {color: "#c9c9c6", rough: 0.45, bevel: 1}
+  戸 ステンレス ヘアライン: {color: "#b4b4b3", rough: 0.3, metal: 1, bevel: 0.8}
+  戸 鳥の子 白: {color: "#ece7da", rough: 0.9, grain: [2.0, 0.1]}
+  鳥の子 白: {color: "#ece7da", rough: 0.9, grain: [2.0, 0.1]}
+  大理石調タイル 600角 ベージュ: {color: "#b3a48c", rough: 0.12, var: 0.03, mottle: 0.05, mottle_scale: 2.5, joint: "#a89c89"}
+  石 灰: {color: "#8d8b87", tex: concrete_floor_worn_001, mono: 0.6, rough: 0.5}
+  オーク複合フローリング 幅150: {color: "#b59a78", tex: oak_veneer_01, res: 4k, rotate: true, mono: 0.35, contrast: 0.6, rough: 0.45, var: 0.11, relief: 0.12, joint: "#3b2d20"}
+  オーク: {color: "#b89a74", tex: oak_veneer_01, res: 4k, rotate: true, mono: 0.35, contrast: 0.7, rough: 0.45, var: 0.05, relief: 0.1, bevel: 1.2}
+  木 こげ茶: {color: "#4b3729", tex: black_walnut_veneer_02, mono: 0.6, rough: 0.5, relief: 0.2, bevel: 1}
+  タイルカーペット 茶: {color: "#6e5c4d", rough: 0.98, grain: [3, 1.0], sheen: 0.2, var: 0.05}
+  カーペット 砂色: {color: "#bfae95", rough: 0.98, grain: [3, 1.2], sheen: 0.25}
+  畳: {color: "#b5ae7c", rough: 0.75, var: 0.07, grain: [2.0, 0.5], joint: "#6e6a48"}
+  じゅらく壁 ベージュ: {color: "#cdb995", rough: 0.95, grain: [1.8, 0.5]}
+  杉柾の天井板: {color: "#c39f74", tex: oak_veneer_01, res: 4k, rotate: true, mono: 0.6, contrast: 0.45, rough: 0.6, var: 0.06, joint: "#5e4630"}
+  ビニルクロス 白: {color: "#eeece7", rough: 0.9, grain: [1.6, 0.18]}
+  塗装 ライトグレー: {color: "#c9c9c6", rough: 0.6}
+  塗装 白: {color: "#ebe9e4", rough: 0.5}
+  板 白: {color: "#ebe9e4", rough: 0.5, bevel: 2}
+  樹脂パネル 白: {color: "#efeeeb", rough: 0.4}
+  長尺シート 灰: {color: "#9b9b98", rough: 0.55}
+  磁器タイル 灰: {color: "#8d8c89", rough: 0.55, var: 0.04, joint: "#777777"}
+  磁器タイル 白: {color: "#eceae6", rough: 0.15, var: 0.02, joint: "#c4c2bc"}
+  磁器タイル 灰（床から天井まで）: {color: "#98958d", rough: 0.4, var: 0.05, joint: "#5f5e5a"}
+  鉄平石: {color: "#5f625f", tex: concrete_floor_worn_001, mono: 0.7, rough: 0.6, var: 0.12, grain: [4, 0.6], joint: "#3f403d"}
+  御影石 バーナー仕上げ: {color: "#a5a29c", tex: concrete_floor_worn_001, mono: 0.7, rough: 0.8, var: 0.06, grain: [1.5, 0.4], joint: "#7a7873"}
+  白線: {color: "#dcdbd6", rough: 0.8, mottle: 0.05, mottle_scale: 6}
+  芝: {color: "#5b5a34", rough: 0.95}
+  御影石 黒: {color: "#2f3032", rough: 0.18, mottle: 0.05, mottle_scale: 40, bevel: 2}
+  御影石 灰: {color: "#8b8a87", tex: concrete_floor_worn_001, mono: 0.7, contrast: 0.6, rough: 0.35, grain: [1.5, 0.15], bevel: 4}
+  自然石: {color: "#5f5e58", tex: rock_face_03, mono: 0.6, rough: 0.85, relief: 6, mottle: 0.06, mottle_scale: 2}
+  布 灰: {color: "#86837d", tex: poly_wool_herringbone, size: 0.42, mono: 0.8, rough: 0.95, sheen: 0.25, relief: 1.2}
+  布 紺: {color: "#2f3c52", tex: poly_wool_herringbone, size: 0.35, mono: 0.8, rough: 0.95, sheen: 0.25, relief: 1.0}
+  ウール 灰: {color: "#a7a39a", tex: poly_wool_herringbone, size: 1.1, mono: 0.7, rough: 0.98, sheen: 0.3, relief: 3}
+  白い布: {color: "#e9e6df", rough: 0.95, grain: [1.4, 0.25], sheen: 0.2}
+  白: {color: "#efeeeb", rough: 0.2, bevel: 2}
+  檜: {color: "#cda981", tex: oak_veneer_01, res: 4k, mono: 0.5, contrast: 0.6, rough: 0.6, var: 0.05, bevel: 1.5}
+  "@オークの脚": {color: "#4b3729", tex: black_walnut_veneer_02, mono: 0.6, rough: 0.5, bevel: 1.2}
+  アスファルト: {color: "#575653", tex: asphalt_04, res: 4k, world: true, mono: 0.9, contrast: 0.5, rough: 0.92, relief: 3, mottle: 0.05, mottle_scale: 0.2}
+
+ground:
+  soil: {color: "#5b5a34", tex: grass_ground, rough: 0.95, relief: 0}
+  around: {color: "#565c33", tex: grass_ground, size: 3, rough: 0.95, relief: 0, mottle: 0.05, mottle_scale: 0.12}
+  grass: ["#4a5a26", "#8c9a4e"]
+
+cameras:
+  道路の南西から: {at: [-9000, -41500, 1600], look: [27000, 0], lens: 20, horizon: 0.2, from: GL}
+  南西の上空から: {at: [-26000, -56000, 21000], look: [27000, 0], lens: 28, horizon: 0.62, from: GL}
+  客室の北西から広縁側: {storey: 5F, at: [17260, 4900, 1200], look: [20300, 2950], lens: 18, horizon: 0.52}
+  ロビーの南から: {storey: 1F, at: [23900, -17450, 1500], look: [20300, -6500], lens: 18, horizon: 0.36}
+  大浴場の北西から: {storey: 1F, at: [53050, 6150, 1450], look: [58600, 1600], lens: 20, horizon: 0.55}
+  露天風呂の南から: {storey: 1F, at: [58700, -6700, 1500], look: [55900, 1000], lens: 19, horizon: 0.5}
+
+shots:
+  外観_昼: {camera: 道路の南西から, time: "2026-11-03 10:40", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, white: 5400, look: "AgX - Medium High Contrast"}
+  外観_全景: {camera: 南西の上空から, time: "2026-11-03 10:40", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, white: 5400, look: "AgX - Medium High Contrast"}
+  外観_夕方: {camera: 道路の南西から, time: "2026-11-03 17:12", sky: qwantani_dusk_2_puresky, sky_lux: 90, lights: true, ev: 5.2, white: 4600, tint: 0, look: "AgX - Medium High Contrast"}
+  客室: {camera: 客室の北西から広縁側, time: "2026-11-03 14:20", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: ["5F 03 *"], ev: 8.0, white: 4500}
+  ロビー: {camera: ロビーの南から, time: "2026-11-03 15:20", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: [1F, 2F], ev: 9.5, white: 5100}
+  大浴場: {camera: 大浴場の北西から, time: "2026-11-03 15:00", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: ["1F 大浴場*"], ev: 7.5, white: 4900}
+  露天風呂: {camera: 露天風呂の南から, time: "2026-11-03 17:08", sky: qwantani_dusk_2_puresky, sky_lux: 45, lights: true, ev: 3.3, white: 4300, tint: 4}
+
+# 添景（工事に含まれない物）。storey を書くと、drop はその階の床からの高さ
+props:
+  - {name: 駐車場の白線 北, kind: paint, at: [40000, -17000], drop: 1500, size: [100, 5000, 2], finish: 白線, row: {count: 12, step: [2500, 0]}}
+  - {name: 駐車場の白線 南, kind: paint, at: [40000, -32500], drop: 1500, size: [100, 5000, 2], finish: 白線, row: {count: 12, step: [2500, 0]}}
+  - {name: 大浴場の腰掛け, kind: stool, storey: 1F, at: [53600, 6500], size: [360, 240, 300], finish: 檜, rotate: 0, row: {count: 8, step: [1000, 0]}}
+  - {name: 大浴場の桶, kind: bucket, storey: 1F, at: [53980, 6620], size: [240, 240, 130], finish: 檜, row: {count: 8, step: [1000, 0]}}
+  - {name: 露天の岩1, kind: rock, at: [53100, -5100], size: [1300, 900, 900], finish: 自然石, seed: 4, sink: 120, rotate: 30}
+  - {name: 露天の岩2, kind: rock, at: [60700, -3300], size: [1100, 1400, 1050], finish: 自然石, seed: 9, sink: 150}
+  - {name: 露天の岩3, kind: rock, at: [53300, -1200], size: [800, 700, 500], finish: 自然石, seed: 13, sink: 80, rotate: 70}
+  - {name: 露天の岩4, kind: rock, at: [60600, -4500], size: [700, 600, 420], finish: 自然石, seed: 17, sink: 60, rotate: 15}
+  - {name: 露天の桶, kind: bucket, at: [59900, -1500], drop: 1500, size: [240, 240, 130], finish: 檜}
+  - {name: 座卓の急須, model: tea_set_01, objects: [tea_set_01_teapot_01, tea_set_01_teapot_01_lid], storey: 5F, at: [19150, 3620], rotate: 60}
+  - {name: 座卓の湯のみ1, model: tea_set_01, objects: [tea_set_01_cup_small_01], storey: 5F, at: [18720, 3420], rotate: 200}
+  - {name: 座卓の湯のみ2, model: tea_set_01, objects: [tea_set_01_cup_small_01], storey: 5F, at: [19280, 3300], rotate: 40}
+  - {name: 受付の花器, model: ceramic_vase_02, storey: 1F, at: [25600, -14700], drop: 1500, scale: 1.1}
+  - {name: 受付の枝, model: searsia_lucida, objects: [searsia_lucida_g_LOD0], storey: 1F, at: [25600, -14700], drop: 2300, rotate: 50}
+  - {name: 卓の本, model: decorative_book_set_01, objects: [catalogue_hardcover_01_cover44], storey: 1F, at: [18600, -14250], flat: true, rotate: 100}
+  - {name: 卓の花器, model: ceramic_vase_04, storey: 1F, at: [19050, -10050], scale: 0.8}
+  - {name: 観葉植物, model: pachira_aquatica_01, objects: [pachira_aquatica_01_bark_d, pachira_aquatica_01_leaves_d], storey: 1F, at: [16900, -16900], pot: [230, 420], scale: 1.3, rotate: 130}
+
+leaves:
+  searsia_lucida: [0.02, 1.0, 1.3]
+  jacaranda_tree: [0.0, 1.0, 1.5]
+
+plants:
+  モミジ: {model: tree_small_02, objects: [tree_small_02_LOD1]}
+  シラカシ: {model: jacaranda_tree, objects: [jacaranda_tree_LOD1]}
+  ツツジ: {model: searsia_lucida, objects: [searsia_lucida_f_LOD0, searsia_lucida_g_LOD0], count: 6, spread: 120}
+
+neighbors:
+  trees:
+    kinds:
+      - {model: tree_small_02, object: tree_small_02_LOD1}
+      - {model: jacaranda_tree, object: jacaranda_tree_LOD1, res: 1k}
+      - {model: searsia_lucida, object: searsia_lucida_a_LOD1}
+    ring: {count: 420, distance: [78000, 180000], height: [8000, 15000]}
+    hills: {distance: [180000, 620000], height: 95000, trees: 16000}

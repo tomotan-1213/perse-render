@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461405.7819097224
+2461405.7931712964
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461405.7819097224
+2461405.7931712964
   9
 $TDUUPDATE
  40
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{76DEE45E-ADBF-4B9A-831C-4F7CF419E7C0}
+{F3037FF9-F0F0-4E69-AA66-560815F814E6}
   9
 $VERSIONGUID
   2
-{03F061FD-E6D5-4BD9-98FF-59E85019C8E5}
+{662455BE-C108-4C98-B6F2-9C8ECB44F48A}
   9
 $EXTNAMES
 290
@@ -1323,9 +1323,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1339,9 +1339,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -13135,7 +13135,7 @@ AcDbText
  40
 2.3
   1
-2,400
+2,400（1階は 2,800）
   7
 JP
  11
@@ -13543,7 +13543,7 @@ AcDbText
  40
 2.3
   1
-2,600（リネン室と3階から上は 2,400）
+2,600（事務室は 3,200、リネン室と3階から上は 2,400）
   7
 JP
  11
@@ -13577,7 +13577,7 @@ AcDbText
  40
 2.4
   1
-・階段の部屋は、奥の 4,400（Y4 側）が吹き抜けで、1階から7階まで床と天井が無い。手前の床の部分だけ天井がある。7階の吹き抜けの上は天井 2,400。
+・階段の部屋は、奥の 4,400（Y4 側）が吹き抜けで、1階から7階まで床と天井が無い。手前の床の部分だけ天井がある。7階の吹き抜けの上は天井 2,900。
   7
 JP
  11
@@ -14863,7 +14863,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-30T09:45:57.516445+00:00
+1.4.5 @ 2026-12-30T10:02:10.472962+00:00
   0
 VISUALSTYLE
   5
@@ -15575,7 +15575,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-30T09:45:57.551967+00:00
+1.4.5 @ 2026-12-30T10:02:10.519752+00:00
   0
 ENDSEC
   0

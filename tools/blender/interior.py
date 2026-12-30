@@ -4,6 +4,7 @@
 """
 import math
 
+import ryokan
 from geom import Mesh, boards, collection
 from shapely_free import room_at
 from structure import SIDE
@@ -289,8 +290,8 @@ def fridge(m, A, B, H, f, q):
 
 KIND = {"island": island, "counter": counter, "ih": ih, "hood": hood, "shelf": shelf, "wall_tile": wall_tile, "vanity": vanity, "washer_pan": washer_pan,
         "bathtub": bathtub, "toilet": toilet, "tv_board": tv_board, "tv": tv, "low_table": table, "dining_table": table, "desk": table, "chair": chair,
-        "sofa": sofa, "rug": rug, "bed": bed, "fridge": fridge}
-BEVEL = {"island": 1.2, "counter": 1.2, "hood": 1.5, "shelf": 1.5, "tv_board": 1.0, "tv": 1.0, "low_table": 2.5, "dining_table": 3, "desk": 2, "chair": 0, "bathtub": 6, "toilet": 6, "vanity": 1.5, "fridge": 4}
+        "sofa": sofa, "rug": rug, "bed": bed, "fridge": fridge, **ryokan.KIND}
+BEVEL = {"island": 1.2, "counter": 1.2, "hood": 1.5, "shelf": 1.5, "tv_board": 1.0, "tv": 1.0, "low_table": 2.5, "dining_table": 3, "desk": 2, "chair": 0, "bathtub": 6, "toilet": 6, "vanity": 1.5, "fridge": 4, **ryokan.BEVEL}
 
 
 def place(m, q, z):
@@ -341,6 +342,12 @@ def lights(d):
             m.face([(x + (R - 8) * math.cos(a), y + (R - 8) * math.sin(a), zc + 14) for a in (-2 * math.pi * k / 32 for k in range(32))], "@発光面")
         elif t["kind"] == "ceiling":
             m.lathe((x, y), [(0, zc - 90), (R * 0.8, zc - 88), (R * 0.97, zc - 70), (R, zc - 40), (R * 0.97, zc - 12), (R * 0.9, zc)], "@乳白カバー")
+        elif t["kind"] == "lantern":          # 紙の筒の吊り下げ灯
+            zb, h = fl + t["bottom"], t.get("height", t["diameter"] * 0.5)
+            m.cyl((x, y), 60, zc - 22, zc, "@黒"), m.tube([(x, y, zc - 22), (x, y, zb + h)], 3, "@黒", 8)
+            m.lathe((x, y), [(0, zb + 6), (R - 4, zb + 6), (R, zb + 10), (R, zb + h - 10), (R - 4, zb + h - 6), (0, zb + h - 6)], "@乳白カバー", 64)
+            for z in (zb, zb + h - 12):
+                m.lathe((x, y), [(R - 5, z), (R + 3, z), (R + 3, z + 12), (R - 5, z + 12)], "@造作の木", 64)
         else:
             zb = fl + t["bottom"]
             m.cyl((x, y), 48, zc - 26, zc, "@黒"), m.tube([(x, y, zc - 26), (x, y, zb + R * 0.9)], 2.2, "@黒", 8)

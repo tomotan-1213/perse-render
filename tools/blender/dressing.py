@@ -10,6 +10,7 @@ import re
 import bpy
 from mathutils import Euler, Matrix, Vector, noise
 
+import interior
 import materials
 from geom import Mesh, collection
 
@@ -120,7 +121,7 @@ def ground(b, s, root, col):
             continue
         x0, y0, x1, y1 = q["area"]
         z = q["top"] - (6 if q["kind"] == "lawn" else 22)
-        under.face([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], "添景 芝の下地")
+        under.prism([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], -80, z, "添景 芝の下地", bottom=False)
         if q["kind"] == "lawn":
             for x, y in jitter(q["area"], 0.062, rng):
                 lawn.append(((x, y, z / 1000), (rng.uniform(-.12, .12), rng.uniform(-.12, .12), rng.uniform(0, 6.28)), rng.uniform(0.75, 1.2), rng.randrange(8)))
@@ -132,6 +133,12 @@ def ground(b, s, root, col):
     under.build("芝と砂利の下地", col)
     scatter("芝", lawn, [grass_tuft(i, "添景 芝") for i in range(8)], col)
     scatter("砂利", pebble, [stone(i, grit) for i in range(6)], col)
+    edge = [p[:2] for p in b["site"].get("boundary") or []]
+    if edge:                                # 舗装も芝も無い敷地の残り。一番低い仕上げより下に敷く
+        low = min([-5] + [q["top"] - 26 for q in b.get("outdoor", []) if q["kind"] in ("lawn", "gravel", "paving", "slab") and q["top"] <= 0])
+        lot = Mesh(3)
+        lot.prism([list(p) for p in edge], -70, low, "添景 周囲の地面", bottom=False)
+        lot.build("敷地の地面", col)
     far = Mesh(2)
     far.face([(-3e5, -3e5, -62), (3e5, -3e5, -62), (3e5, 3e5, -62), (-3e5, 3e5, -62)], "添景 周囲の地面")
     far.build("周囲の地面", col)
@@ -219,6 +226,19 @@ def props(s, lib, b, root, col):
             ob = m.build(q["name"], col)
             ob.rotation_euler = Euler((0, math.radians(q.get("lean", -18)), math.radians(q.get("rotate", 0))))
             ob.location = (x, y, z + q["size"][2] / 2000 * 0.93)
+            made.append(q["name"])
+            continue
+        if q.get("kind") in interior.KIND:          # 家具と同じ形の部品。row で同じ物を並べる
+            m = Mesh(i)
+            interior.KIND[q["kind"]](m, *q["size"], {"main": q["finish"], "top": q["finish"], "front": q["finish"]}, q)
+            ob = m.build(q["name"], col, bevel=interior.BEVEL.get(q["kind"], 0))
+            row = q.get("row", {"count": 1, "step": [0, 0]})
+            for k in range(row["count"]):
+                c = ob if k == 0 else ob.copy()
+                if k:
+                    col.objects.link(c)
+                c.rotation_euler = Euler((0, 0, math.radians(q.get("rotate", 0))))
+                c.location = (x + row["step"][0] * k / 1000, y + row["step"][1] * k / 1000, z - q.get("sink", 0) / 1000)
             made.append(q["name"])
             continue
         if q.get("pot"):
@@ -327,6 +347,25 @@ def neighbors(b, s, lib, col, root):
                 a, d = 2 * math.pi * (k + rng.random() * 0.8) / far["count"], rng.uniform(*far["distance"]) / 1000
                 j = rng.randrange(len(src))
                 P.append(((cx + d * math.cos(a), cy + d * math.sin(a), -0.3), (0, 0, rng.uniform(0, 6.28)), rng.uniform(*far["height"]) / 1000 / hs[j], j))
+        g = T.get("hills")
+        if g:                                # 木で覆われた丘。distance の手前から奥へ高くなる
+            d0, d1 = [v / 1000 for v in g["distance"]]
+            top = g["height"] / 1000
+
+            def rise(a, d):
+                t = min(1, max(0, (d - d0) / (d1 - d0)))
+                n = noise.noise(Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, 3.1))) + 0.45 * noise.noise(Vector((math.cos(a) * 5, math.sin(a) * 5, d / 160)))
+                return top * t * t * (3 - 2 * t) * max(0.15, 0.75 + 0.8 * n)
+            hill = Mesh(4)
+            materials.surface(bpy.data.materials.new("添景 林の下"), {"color": "#2f3820", "rough": 1.0, "mottle": 0.1, "mottle_scale": 0.05}, root)
+            pt = lambda a, d: ((cx + d * math.cos(a)) * 1000, (cy + d * math.sin(a)) * 1000, rise(a, d) * 1000 - 90)
+            hill.grid(lambda s_, t_: pt(-2 * math.pi * s_, d0 + (d1 - d0) * t_), 180, 24, "添景 林の下", close_u=True)
+            hill.build("周囲の丘", col)
+            for k in range(g["trees"]):
+                a, d = rng.uniform(0, 2 * math.pi), math.sqrt(rng.uniform(d0 ** 2, d1 ** 2))
+                j = rng.randrange(len(src))
+                x, y, z = pt(a, d)
+                P.append(((x / 1000, y / 1000, z / 1000 - 0.3), (0, 0, rng.uniform(0, 6.28)), rng.uniform(*far["height"]) / 1000 / hs[j], j))
         scatter("周囲の木", P, src, col)
         made.append("周囲の木")
     return made + (["隣家"] if N.get("houses") else [])

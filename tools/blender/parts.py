@@ -93,6 +93,8 @@ def screens(m, F, o, W, H, z, din, dout):
         d = dm + (18 if (i in (1, 2) if n == 4 else i % 2) else -18)
         a = -h + s + w * i - (12 if i else 0)
         c = -h + s + w * (i + 1) + (12 if i < n - 1 else 0)
+        slide = o.get("opened", 0) * w * ({1: -1, 2: 1}.get(i, 0) if n == 4 else -1 if i == 1 else 0)       # 4枚は中の2枚を左右へ、2枚は1枚を寄せる
+        a, c = a + slide, c + slide
         z0, z1 = z + 3, z + H - s + 8
         if o["kind"] == "fusuma":
             F.box(m, (a + 18, d - 9, z0 + 18), (c - 18, d + 9, z1 - 18), f"戸 {o['color']}", "z")

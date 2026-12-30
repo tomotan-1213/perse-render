@@ -3,6 +3,7 @@
 ここで決めている細かい納まり（サッシの奥行、樋の位置など）は DETAIL にまとめた。
 図面に無い値なので、モデルを作るたびに「仮定」として一覧に出す。
 """
+import fnmatch
 import math
 
 import parts
@@ -405,6 +406,13 @@ def outdoor(d, col, patterns):
                 x += 600
         elif k == "fence":
             fence(m, q, fin, pat, b)
+        elif k == "post":                  # 庇を支える独立した柱。1本ずつ別の物にして、照合で芯を測る
+            w, dp, h = q["size"]
+            for j, (x, y) in enumerate(q.get("centers") or [q["center"]]):
+                p = Mesh(j)
+                p.box((x - w / 2, y - dp / 2, -60), (x + w / 2, y + dp / 2, h), fin, "z")
+                p.build(f"外構 {q['name']} {j + 1}", col, tag="outdoor", bevel=5)
+            continue
         else:
             continue          # 芝・砂利・植栽・車は、描画のときに置く
         m.build(f"外構 {q['name']}", col, tag="outdoor")
@@ -453,6 +461,8 @@ def storey(st, scene):
     col = collection("建物")
     walls(st, col, scene["patterns"])
     rooms(st, col, scene)
+    for o in st["building"].get("openings") or []:        # 障子・襖の開け具合は見せ方なので、寸法データでなく scene.yaml に書く
+        o["opened"] = next((v for k, v in (scene.get("opened") or {}).items() if any(fnmatch.fnmatchcase(p + o["id"], k) for p in st["pres"])), 0)
     openings(st, collection("建具", col))
     electrical(st, col)
     parts.build(st, col)

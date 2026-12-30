@@ -77,19 +77,21 @@ exterior_finish: 仕上げ名                    # 外壁
 
 outdoor:                   # 外構。高さは GL から
   - {name: ウッドデッキ, kind: deck, area: [x0, y0, x1, y1], top: 500, finish: 仕上げ名}
-  # kind: deck・slab（段・ポーチの床・土間）・paving（アプローチ・駐車場）・lawn・gravel・road・fence・tree・shrub・car
+  # kind: deck・slab（段・ポーチの床・土間）・paving（アプローチ・駐車場）・lawn・gravel・road・fence・post・tree・shrub・car
+  # post は庇を支える独立した柱。centers: [[x, y], ...]、size: [東西, 南北, 高さ]
   # fence は path: [[x, y], ...]（境界線）, height, thickness, side: inside
   # tree・shrub・car は center: [x, y], size: [東西, 南北, 高さ]。同じ物が並ぶときは centers: [[x, y], ...]
 
 fixtures:                  # 工事に含む設備。center は平面の中心、bottom は FL から
   - {name: 流し台, kind: counter, center: [x, y], size: [東西, 南北, 高さ], bottom: 0, facing: south, room: LDK, finish: {top: 仕上げ名, front: 仕上げ名}, note: 備考}
   # kind: island・counter・hood・shelf・vanity・washer_pan・bathtub・toilet・その他の短い英語
+  # 宿の設備: reception（受付。top・front）・bookcase（books: true で本を並べる）・tokonoma・pool（大浴場の浴槽。water: 湯の面が縁の何 mm 下か）・rock_pool（岩風呂）・wash_station（洗い場。seats: 人数）
 furniture:                 # 工事に含まない物。書き方は fixtures と同じ
   - {name: ソファ, kind: sofa, center: [x, y], size: [東西, 南北, 高さ], bottom: 0, facing: west, room: LDK, finish: {main: 仕上げ名}, note: 備考}
-  # kind: sofa・low_table・dining_table・chair・rug・tv・tv_board・bed・desk・fridge・その他の短い英語
+  # kind: sofa・low_table・dining_table・chair・rug・tv・tv_board・bed・desk・fridge・zaisu（座椅子）・armchair・round_table・nightstand・その他の短い英語
 
 light_types:
-  DL1: {kind: downlight, diameter: 100, lumen: 540, kelvin: 2700}   # downlight・pendant・ceiling
+  DL1: {kind: downlight, diameter: 100, lumen: 540, kelvin: 2700}   # downlight・pendant・ceiling・lantern（紙の筒の吊り下げ灯。height を省くと直径の半分）
   PD1: {kind: pendant, diameter: 300, lumen: 810, kelvin: 2700, bottom: 1450}   # bottom は FL から
 lights:
   - {type: DL1, at: [x, y]}
@@ -133,7 +135,7 @@ conflicts:                 # 図面どうしの食い違い
 | curtain | 大きなガラス面（カーテンウォール・連窓） | cols（列の数）、rows（無目の高さ。穴の下端から）、glass |
 | auto | 引分け自動ドア | glass |
 | double | 両開き戸 | swing |
-| elevator | エレベーターの扉 | swing（乗り場の側の方角） |
+| elevator | エレベーターの扉 | face（乗り場の側の方角） |
 | shoji・fusuma | 障子・襖 | panels、grid（障子の組子 [横, 縦]） |
 | open | 戸の無い、枠だけの開口 | |
 

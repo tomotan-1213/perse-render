@@ -154,7 +154,7 @@ def fixtures(col, b, on=True, dim=1.0):
             lo.visible_camera = False
             col.objects.link(lo)
             glow(ob, "@発光面", t["lumen"], t["kelvin"], seen=9000 * dim)
-        elif t["kind"] == "ceiling":
+        elif t["kind"] in ("ceiling", "lantern"):
             glow(ob, "@乳白カバー", t["lumen"] * dim, t["kelvin"])
         else:                                  # 電球は球の光1つで計算する。細かい面を光らせるより、ずっとざらつきが少ない
             l = bpy.data.lights.new("灯", "POINT")

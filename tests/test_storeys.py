@@ -131,6 +131,7 @@ def test_wrong_storey_is_named(tmp_path, swap, where):
     ("ceiling: 2700, open: true", "ceiling: 2700", "吹き抜けの位置が合わない"),
     ("high: west, area: [12000, 0, 16000, 6000]", "high: west, area: [12000, 0, 16000, 4000]", "上に階も屋根も無い所"),
     ('as: "02", at: [4000, -1000]', 'as: "02", at: [3000, -1000]', "重なっている"),
+    ("height: 1400, sill: 700", "height: 1400, sill: 1200", "より高い"),
     ("kind: shed, high: west", "kind: dome, high: west", "dome"),
 ])
 def test_mistakes_in_storeys_are_explained(a, b, why):

@@ -47,6 +47,7 @@ if __name__ == "__main__":
     made = {}
     for i, st in enumerate(d["storeys"]):
         st["first"] = i == 0
+        st["pres"] = [q["pre"] for q in d["storeys"] if q["name"] == st["name"] or q["twin"] == st["name"]]       # 同じ形を使う階
         before = set(bpy.data.objects)
         if st["twin"]:                              # 形も中身も同じ階は、頂点を共有した写しを積む
             src = next(q for q in d["storeys"] if q["name"] == st["twin"])

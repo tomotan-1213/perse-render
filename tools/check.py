@@ -119,6 +119,13 @@ class Model:
                             self.add(a, v, n, s)
                     else:
                         self.add(a, q["min"][k], n, s), self.add(a, q["max"][k], n, s)
+        for n, q in self.o.items():             # 独立した柱の芯
+            if any(n.startswith(f"外構 {p['name']} ") for p in self.b.get("outdoor") or [] if p["kind"] == "post"):
+                for a, k in (("x", 0), ("y", 1)):
+                    self.add(a, (q["min"][k] + q["max"][k]) / 2, n + " の芯")
+        for p in self.b["site"].get("boundary") or []:      # 境界線には物が無いので、寸法データの値を使う
+            for a, v in zip("xy", p):
+                self.add(a, v, "敷地の境界（データの値）")
         # 植栽と車は描画のときに置くので、寸法データの値を使う
         for q in self.b.get("outdoor") or []:
             if q["kind"] in ("tree", "shrub", "car"):

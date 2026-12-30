@@ -1,0 +1,695 @@
+# 湯の里ホテル（架空）。図面 A-01〜A-15 から読み取った寸法データ。
+# 値の出どころは末尾の sources、仮に決めたことは assumptions
+name: 湯の里ホテル
+site: {latitude: 35.5, longitude: 137.0, north: 0, boundary: [[-12000, -36000], [72000, -36000], [72000, 24000], [-12000, 24000]]}
+grid:
+  x: {X1: 0, X2: 7000, X3: 14000, X4: 21000, X5: 28000, X6: 35000, X7: 42000, X8: 46000, X9: 52000, X10: 62000}
+  y: {Y0: -18000, Ya: -4000, Y1: 0, Y2: 7400, Y3: 9200, Y4: 14900}
+
+units:
+  A:                       # 和洋室。南が外壁、北が廊下
+    size: [7000, 7400]
+    walls:
+      - {from: [0, 1800], to: [7000, 1800], thickness: 130}
+      - {from: [0, 5600], to: [7000, 5600], thickness: 130}
+      - {from: [3100, 1800], to: [3100, 5600], thickness: 130}
+      - {from: [2100, 5600], to: [2100, 7400], thickness: 130}
+      - {from: [4100, 5600], to: [4100, 7400], thickness: 130}
+      - {from: [5700, 5600], to: [5700, 7400], thickness: 130}
+    openings:
+      - {id: AW1-1, mark: AW1, center: [1800, 0], along: x, width: 2800, height: 2200, sill: 0, kind: sliding, color: アルミ 濃茶, panels: 2, glass: clear}
+      - {id: AW1-2, mark: AW1, center: [5100, 0], along: x, width: 2800, height: 2200, sill: 0, kind: sliding, color: アルミ 濃茶, panels: 2, glass: clear}
+      - {id: S2-1, mark: S2, center: [1550, 1800], along: x, width: 2200, height: 2000, sill: 0, kind: shoji, color: 障子紙, panels: 2, grid: [3, 7]}
+      - {id: S1-1, mark: S1, center: [5050, 1800], along: x, width: 3400, height: 2000, sill: 0, kind: shoji, color: 障子紙, panels: 4, grid: [3, 7]}
+      - {id: F2-1, mark: F2, center: [3100, 3700], along: y, width: 2800, height: 2000, sill: 0, kind: fusuma, color: 鳥の子 白, panels: 4}
+      - {id: F1-1, mark: F1, center: [4870, 5600], along: x, width: 1400, height: 2000, sill: 0, kind: fusuma, color: 鳥の子 白, panels: 2}
+      - {id: WD3-1, mark: WD3, center: [2100, 6500], along: y, width: 750, height: 2000, sill: 0, kind: bath_fold, color: アルミ 白, glass: frosted}
+      - {id: WD1-1, mark: WD1, center: [4100, 6500], along: y, width: 750, height: 2000, sill: 0, kind: hinged, color: 木目 こげ茶, hinge: south, swing: west}
+      - {id: WD2-1, mark: WD2, center: [5700, 6500], along: y, width: 700, height: 2000, sill: 0, kind: hinged, color: 木目 こげ茶, hinge: north, swing: east}
+      - {id: SD1-1, mark: SD1, center: [4900, 7400], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 木目 こげ茶, hinge: west, swing: south}
+    rooms:
+      - {name: 広縁, area: [0, 0, 7000, 1800], floor: 0, ceiling: 2400, finish: {floor: オーク複合フローリング 幅150, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: 寝室, area: [0, 1800, 3100, 5600], floor: 0, ceiling: 2500, finish: {floor: カーペット 砂色, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: 和室, area: [3100, 1800, 7000, 5600], floor: 0, ceiling: 2500, finish: {floor: 畳, base: 木 こげ茶, wall: じゅらく壁 ベージュ, ceiling: 杉柾の天井板}}
+      - {name: 浴室, area: [0, 5600, 2100, 7400], floor: 0, ceiling: 2200, finish: {floor: 磁器タイル 灰, wall: 磁器タイル 白, ceiling: 樹脂パネル 白}}
+      - {name: 洗面室, area: [2100, 5600, 4100, 7400], floor: 0, ceiling: 2300, finish: {floor: オーク複合フローリング 幅150, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: 踏込, area: [4100, 5600, 5700, 7400], floor: 0, ceiling: 2400, finish: {floor: オーク複合フローリング 幅150, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: トイレ, area: [5700, 5600, 7000, 7400], floor: 0, ceiling: 2300, finish: {floor: オーク複合フローリング 幅150, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+    fixtures:
+      - {name: 床の間, kind: tokonoma, center: [6250, 5285], size: [1300, 500, 2400], bottom: 0, facing: south, room: 和室, finish: {main: 木 こげ茶}}
+      - {name: 浴槽, kind: bathtub, center: [650, 6500], size: [900, 1500, 550], bottom: 0, facing: east, room: 浴室, finish: {main: 白}}
+      - {name: 洗面台, kind: vanity, center: [3100, 7050], size: [1400, 500, 800], bottom: 0, facing: south, room: 洗面室, finish: {top: 白, front: 白}}
+      - {name: 便器, kind: toilet, center: [6400, 6940], size: [400, 700, 800], bottom: 0, facing: south, room: トイレ, finish: {main: 白}}
+    furniture:
+      - {name: ベッド1, kind: bed, center: [1200, 2800], size: [2000, 1100, 500], bottom: 0, facing: east, room: 寝室, finish: {main: 白い布}}
+      - {name: ベッド2, kind: bed, center: [1200, 4600], size: [2000, 1100, 500], bottom: 0, facing: east, room: 寝室, finish: {main: 白い布}}
+      - {name: ナイトテーブル, kind: nightstand, center: [400, 3700], size: [400, 450, 450], bottom: 0, facing: east, room: 寝室, finish: {main: 木 こげ茶}}
+      - {name: 座卓, kind: low_table, center: [5000, 3500], size: [1200, 900, 340], bottom: 0, facing: south, room: 和室, finish: {main: 木 こげ茶}}
+      - {name: 座椅子1, kind: zaisu, center: [4050, 3500], size: [500, 550, 480], bottom: 0, facing: east, room: 和室, finish: {main: 布 紺}}
+      - {name: 座椅子2, kind: zaisu, center: [5950, 3500], size: [500, 550, 480], bottom: 0, facing: west, room: 和室, finish: {main: 布 紺}}
+      - {name: 広縁の椅子1, kind: armchair, center: [4500, 950], size: [650, 700, 750], bottom: 0, facing: east, room: 広縁, finish: {main: 木 こげ茶}}
+      - {name: 広縁の椅子2, kind: armchair, center: [6000, 950], size: [650, 700, 750], bottom: 0, facing: west, room: 広縁, finish: {main: 木 こげ茶}}
+      - {name: 広縁の卓, kind: round_table, center: [5250, 950], size: [500, 500, 500], bottom: 0, facing: south, room: 広縁, finish: {main: 木 こげ茶}}
+    lights:
+      - {type: PD1, at: [5000, 3500]}
+      - {type: DL1, at: [900, 2300]}
+      - {type: DL1, at: [900, 5100]}
+      - {type: DL1, at: [2400, 3700]}
+      - {type: DL1, at: [1800, 900]}
+      - {type: DL1, at: [5250, 900]}
+      - {type: DL1, at: [4900, 6500]}
+      - {type: DL1, at: [3100, 6500]}
+      - {type: DL1, at: [1050, 6500]}
+      - {type: DL1, at: [6350, 6300]}
+      - {type: DL1, at: [6250, 5000]}
+    balconies:
+      - {name: バルコニー, area: [50, -1500, 6950, -120], top: 0, thickness: 200, finish: {top: 磁器タイル 灰, side: 吹付タイル 淡いグレージュ}}
+  B:                       # 洋室。北が外壁、南が廊下
+    size: [7000, 5700]
+    walls:
+      - {from: [3500, 0], to: [3500, 2200], thickness: 130}
+      - {from: [3500, 2200], to: [7000, 2200], thickness: 130}
+      - {from: [4700, 0], to: [4700, 2200], thickness: 130}
+    openings:
+      - {id: AW2-1, mark: AW2, center: [3500, 5700], along: x, width: 3400, height: 1500, sill: 700, kind: sliding, color: アルミ 濃茶, panels: 2, glass: clear}
+      - {id: WD4-1, mark: WD4, center: [4100, 2200], along: x, width: 900, height: 2200, sill: 0, kind: open, color: 木目 こげ茶}
+      - {id: WD5-1, mark: WD5, center: [4700, 1300], along: y, width: 700, height: 2000, sill: 0, kind: hinged, color: 木目 こげ茶, hinge: south, swing: east}
+      - {id: SD1-1, mark: SD1, center: [4100, 0], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 木目 こげ茶, hinge: west, swing: north}
+    rooms:
+      - {name: 寝室, area: [[0, 0], [3500, 0], [3500, 2200], [7000, 2200], [7000, 5700], [0, 5700]], floor: 0, ceiling: 2500, finish: {floor: カーペット 砂色, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: 前室, area: [3500, 0, 4700, 2200], floor: 0, ceiling: 2500, finish: {floor: カーペット 砂色, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: 浴室, area: [4700, 0, 7000, 2200], floor: 0, ceiling: 2200, finish: {floor: 磁器タイル 灰, wall: 磁器タイル 白, ceiling: 樹脂パネル 白}}
+    fixtures:
+      - {name: 浴槽, kind: bathtub, center: [5950, 460], size: [1500, 700, 550], bottom: 0, facing: north, room: 浴室, finish: {main: 白}}
+      - {name: 洗面台, kind: vanity, center: [6600, 1500], size: [500, 900, 800], bottom: 0, facing: west, room: 浴室, finish: {top: 白, front: 白}}
+      - {name: 便器, kind: toilet, center: [5400, 1800], size: [400, 650, 800], bottom: 0, facing: south, room: 浴室, finish: {main: 白}}
+    furniture:
+      - {name: ベッド1, kind: bed, center: [1150, 1200], size: [2000, 1200, 500], bottom: 0, facing: east, room: 寝室, finish: {main: 白い布}}
+      - {name: ベッド2, kind: bed, center: [1150, 3200], size: [2000, 1200, 500], bottom: 0, facing: east, room: 寝室, finish: {main: 白い布}}
+      - {name: ナイトテーブル, kind: nightstand, center: [350, 2200], size: [400, 500, 450], bottom: 0, facing: east, room: 寝室, finish: {main: 木 こげ茶}}
+      - {name: 机, kind: desk, center: [6550, 3600], size: [600, 1800, 720], bottom: 0, facing: west, room: 寝室, finish: {main: 木 こげ茶}}
+      - {name: 椅子, kind: chair, center: [5950, 3600], size: [500, 500, 800], bottom: 0, facing: east, room: 寝室, finish: {main: 木 こげ茶}}
+      - {name: ソファ, kind: sofa, center: [4700, 5100], size: [1600, 750, 750], bottom: 0, facing: south, room: 寝室, finish: {main: 布 灰}}
+    lights:
+      - {type: DL1, at: [2400, 1200]}
+      - {type: DL1, at: [2400, 3200]}
+      - {type: DL1, at: [2400, 4900]}
+      - {type: DL1, at: [5600, 3600]}
+      - {type: DL1, at: [5600, 4900]}
+      - {type: DL1, at: [4100, 1100]}
+      - {type: DL1, at: [5850, 1100]}
+
+storeys:
+  - name: 1F
+    fl: 300
+    walls:
+      # 棟ごとに分けた多角形。風除室と渡り廊下は、隣の棟の奥まで延ばして重ねている。
+      # 棟の境の辺を外壁として二重に数えないため。境の壁（厚さ 220）は interior に書く
+      exterior:
+        - {path: [[0, 0], [42000, 0], [42000, 14900], [0, 14900]], outside: 120, inside: 100, finish: 吹付タイル 淡いグレージュ}
+        - {path: [[14000, -18000], [28000, -18000], [28000, -4000], [14000, -4000]], outside: 120, inside: 100, finish: 漆喰調塗り壁 白}
+        - {path: [[46000, 1000], [62000, 1000], [62000, 14000], [46000, 14000]], outside: 120, inside: 100, finish: 漆喰調塗り壁 白}
+        - {path: [[19000, -21000], [23000, -21000], [23000, -4000], [19000, -4000]], outside: 120, inside: 100, finish: 漆喰調塗り壁 白}
+        - {path: [[17000, -18000], [25000, -18000], [25000, 14900], [17000, 14900]], outside: 120, inside: 100, finish: 漆喰調塗り壁 白}
+        - {path: [[0, 7400], [62000, 7400], [62000, 9200], [0, 9200]], outside: 120, inside: 100, finish: 漆喰調塗り壁 白}
+      interior:
+        - {from: [0, 7400], to: [42000, 7400], thickness: 200}
+        - {from: [0, 9200], to: [42000, 9200], thickness: 200}
+        - {from: [17000, 12300], to: [22000, 12300], thickness: 200}
+        - {from: [19500, 12300], to: [19500, 14900], thickness: 200}
+        - {from: [3000, 9200], to: [3000, 14900], thickness: 200}
+        - {from: [17000, 9200], to: [17000, 14900], thickness: 200}
+        - {from: [22000, 9200], to: [22000, 14900], thickness: 200}
+        - {from: [25000, 9200], to: [25000, 14900], thickness: 200}
+        - {from: [39000, 9200], to: [39000, 14900], thickness: 200}
+        - {from: [14000, 0], to: [14000, 7400], thickness: 200}
+        - {from: [28000, 0], to: [28000, 7400], thickness: 200}
+        - {from: [35000, 0], to: [35000, 7400], thickness: 200}
+        - {from: [46000, 5000], to: [52000, 5000], thickness: 200}
+        - {from: [46000, 10000], to: [52000, 10000], thickness: 200}
+        - {from: [52000, 1000], to: [52000, 14000], thickness: 200}
+        - {from: [52000, 7500], to: [62000, 7500], thickness: 200}
+        - {from: [19000, -18000], to: [23000, -18000], thickness: 220}
+        - {from: [17000, -4000], to: [25000, -4000], thickness: 220}
+        - {from: [17000, 0], to: [25000, 0], thickness: 220}
+        - {from: [42000, 7400], to: [42000, 9200], thickness: 220}
+        - {from: [46000, 7400], to: [46000, 9200], thickness: 220}
+    openings:
+      - {id: AC1-1, mark: AC1, center: [3500, 0], along: x, width: 5800, height: 3000, sill: 0, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [2200], glass: clear}
+      - {id: AC1-2, mark: AC1, center: [10500, 0], along: x, width: 5800, height: 3000, sill: 0, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [2200], glass: clear}
+      - {id: AC1-3, mark: AC1, center: [31500, 0], along: x, width: 5800, height: 3000, sill: 0, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [2200], glass: clear}
+      - {id: AC1-4, mark: AC1, center: [38500, 0], along: x, width: 5800, height: 3000, sill: 0, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [2200], glass: clear}
+      - {id: AC2-1, mark: AC2, center: [14000, -15200], along: y, width: 4800, height: 6200, sill: 0, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [2400, 4300], glass: clear}
+      - {id: AC2-2, mark: AC2, center: [14000, -9800], along: y, width: 4800, height: 6200, sill: 0, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [2400, 4300], glass: clear}
+      - {id: AC3-1, mark: AC3, center: [16500, -18000], along: x, width: 3600, height: 6200, sill: 0, kind: curtain, color: アルミ 濃茶, cols: 3, rows: [2400, 4300], glass: clear}
+      - {id: AC3-2, mark: AC3, center: [25500, -18000], along: x, width: 3600, height: 6200, sill: 0, kind: curtain, color: アルミ 濃茶, cols: 3, rows: [2400, 4300], glass: clear}
+      - {id: AC4-1, mark: AC4, center: [17000, -2000], along: y, width: 3000, height: 2500, sill: 0, kind: curtain, color: アルミ 濃茶, cols: 2, rows: [], glass: clear}
+      - {id: AC4-2, mark: AC4, center: [25000, -2000], along: y, width: 3000, height: 2500, sill: 0, kind: curtain, color: アルミ 濃茶, cols: 2, rows: [], glass: clear}
+      - {id: AC5-1, mark: AC5, center: [56000, 1000], along: x, width: 7000, height: 2600, sill: 0, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [], glass: clear}
+      - {id: AC5-2, mark: AC5, center: [56000, 14000], along: x, width: 7000, height: 2600, sill: 0, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [], glass: clear}
+      - {id: AD1-1, mark: AD1, center: [21000, -21000], along: x, width: 2400, height: 2500, sill: 0, kind: auto, color: アルミ 濃茶, glass: clear}
+      - {id: AD1-2, mark: AD1, center: [21000, -18000], along: x, width: 2400, height: 2500, sill: 0, kind: auto, color: アルミ 濃茶, glass: clear}
+      - {id: AD2-1, mark: AD2, center: [60800, 1000], along: x, width: 900, height: 2200, sill: 0, kind: hinged, color: アルミ 濃茶, glass: clear, hinge: east, swing: south}
+      - {id: AD2-2, mark: AD2, center: [60800, 14000], along: x, width: 900, height: 2200, sill: 0, kind: hinged, color: アルミ 濃茶, glass: clear, hinge: east, swing: north}
+      - {id: AW4-1, mark: AW4, center: [6500, 14900], along: x, width: 2400, height: 1200, sill: 900, kind: sliding, color: アルミ 濃茶, panels: 2, glass: frosted}
+      - {id: AW4-2, mark: AW4, center: [13500, 14900], along: x, width: 2400, height: 1200, sill: 900, kind: sliding, color: アルミ 濃茶, panels: 2, glass: frosted}
+      - {id: AW4-3, mark: AW4, center: [28500, 14900], along: x, width: 2400, height: 1200, sill: 900, kind: sliding, color: アルミ 濃茶, panels: 2, glass: frosted}
+      - {id: AW4-4, mark: AW4, center: [35500, 14900], along: x, width: 2400, height: 1200, sill: 900, kind: sliding, color: アルミ 濃茶, panels: 2, glass: frosted}
+      - {id: AW6-1, mark: AW6, center: [0, 8300], along: y, width: 1000, height: 2000, sill: 200, kind: fixed, color: アルミ 濃茶, glass: clear}
+      - {id: AW6-2, mark: AW6, center: [46000, 6300], along: y, width: 1000, height: 2000, sill: 200, kind: fixed, color: アルミ 濃茶, glass: clear}
+      - {id: AW8-1, mark: AW8, center: [49000, 1000], along: x, width: 1600, height: 500, sill: 1900, kind: fixed, color: アルミ 濃茶, glass: frosted}
+      - {id: AW8-2, mark: AW8, center: [49000, 14000], along: x, width: 1600, height: 500, sill: 1900, kind: fixed, color: アルミ 濃茶, glass: frosted}
+      - {id: O1-1, mark: O1, center: [21000, -4000], along: x, width: 6000, height: 2700, sill: 0, kind: open, color: 木目 こげ茶}
+      - {id: O1-2, mark: O1, center: [21000, 0], along: x, width: 6000, height: 2700, sill: 0, kind: open, color: 木目 こげ茶}
+      - {id: O1-3, mark: O1, center: [21000, 7400], along: x, width: 6000, height: 2700, sill: 0, kind: open, color: 木目 こげ茶}
+      - {id: EV1-1, mark: EV1, center: [18250, 12300], along: x, width: 900, height: 2100, sill: 0, kind: elevator, color: ステンレス ヘアライン, swing: south, face: south}
+      - {id: EV1-2, mark: EV1, center: [20750, 12300], along: x, width: 900, height: 2100, sill: 0, kind: elevator, color: ステンレス ヘアライン, swing: south, face: south}
+      - {id: O2-1, mark: O2, center: [19500, 9200], along: x, width: 1500, height: 2400, sill: 0, kind: open, color: 木目 こげ茶}
+      - {id: SD2-1, mark: SD2, center: [1500, 9200], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 塗装 ライトグレー, hinge: east, swing: south}
+      - {id: SD2-2, mark: SD2, center: [40500, 9200], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 塗装 ライトグレー, hinge: west, swing: south}
+      - {id: SD2-3, mark: SD2, center: [23500, 9200], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 塗装 ライトグレー, hinge: west, swing: north}
+      - {id: O2-2, mark: O2, center: [14000, 3700], along: y, width: 1500, height: 2400, sill: 0, kind: open, color: 木目 こげ茶}
+      - {id: O2-3, mark: O2, center: [28000, 3700], along: y, width: 1500, height: 2400, sill: 0, kind: open, color: 木目 こげ茶}
+      - {id: O2-4, mark: O2, center: [42000, 8300], along: y, width: 1500, height: 2400, sill: 0, kind: open, color: 木目 こげ茶}
+      - {id: O2-5, mark: O2, center: [46000, 8300], along: y, width: 1500, height: 2400, sill: 0, kind: open, color: 木目 こげ茶}
+      - {id: O3-1, mark: O3, center: [47500, 5000], along: x, width: 1000, height: 2100, sill: 0, kind: open, color: 木目 こげ茶}
+      - {id: O3-2, mark: O3, center: [47500, 10000], along: x, width: 1000, height: 2100, sill: 0, kind: open, color: 木目 こげ茶}
+      - {id: SD2-4, mark: SD2, center: [4500, 9200], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 塗装 ライトグレー, hinge: east, swing: north}
+      - {id: SD2-5, mark: SD2, center: [26500, 9200], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 塗装 ライトグレー, hinge: east, swing: north}
+      - {id: SD2-6, mark: SD2, center: [36000, 7400], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 塗装 ライトグレー, hinge: east, swing: south}
+      - {id: WD6-1, mark: WD6, center: [52000, 3000], along: y, width: 1000, height: 2100, sill: 0, kind: pocket, color: 木目 こげ茶, glass: frosted, slide: north}
+      - {id: WD6-2, mark: WD6, center: [52000, 12000], along: y, width: 1000, height: 2100, sill: 0, kind: pocket, color: 木目 こげ茶, glass: frosted, slide: south}
+    rooms:
+      - {name: ロビー（吹き抜け）, area: [14000, -18000, 28000, -7000], open: true, floor: 0, ceiling: 3000, finish: {floor: 大理石調タイル 600角 ベージュ, base: 石 灰, wall: 漆喰調塗り壁 白, ceiling: 杉板 こげ茶}}
+      - {name: ロビー（図書室の下）, area: [14000, -7000, 28000, -4000], floor: 0, ceiling: 3000, finish: {floor: 大理石調タイル 600角 ベージュ, base: 石 灰, wall: 漆喰調塗り壁 白, ceiling: 杉板 こげ茶}}
+      - {name: 風除室, area: [19000, -21000, 23000, -18000], floor: 0, ceiling: 2700, finish: {floor: 大理石調タイル 600角 ベージュ, base: 石 灰, wall: 漆喰調塗り壁 白, ceiling: 杉板 こげ茶}}
+      - {name: 渡り廊下1, area: [17000, -4000, 25000, 0], floor: 0, ceiling: 2700, finish: {floor: 大理石調タイル 600角 ベージュ, base: 石 灰, wall: 漆喰調塗り壁 白, ceiling: 杉板 こげ茶}}
+      - {name: ラウンジ, area: [0, 0, 14000, 7400], floor: 0, ceiling: 3200, finish: {floor: 大理石調タイル 600角 ベージュ, base: 石 灰, wall: 漆喰調塗り壁 白, ceiling: ビニルクロス 白}}
+      - {name: エントランスホール, area: [14000, 0, 28000, 7400], floor: 0, ceiling: 3200, finish: {floor: 大理石調タイル 600角 ベージュ, base: 石 灰, wall: 漆喰調塗り壁 白, ceiling: ビニルクロス 白}}
+      - {name: 売店, area: [28000, 0, 35000, 7400], floor: 0, ceiling: 3200, finish: {floor: 大理石調タイル 600角 ベージュ, base: 石 灰, wall: 漆喰調塗り壁 白, ceiling: ビニルクロス 白}}
+      - {name: 事務室, area: [35000, 0, 42000, 7400], floor: 0, ceiling: 3200, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 廊下, area: [0, 7400, 42000, 9200], floor: 0, ceiling: 2800, finish: {floor: タイルカーペット 茶, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: EVホール, area: [17000, 9200, 22000, 12300], floor: 0, ceiling: 2800, finish: {floor: タイルカーペット 茶, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: EV1, area: [17000, 12300, 19500, 14900], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: EV2, area: [19500, 12300, 22000, 14900], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段A, area: [0, 9200, 3000, 10500], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段A 奥, area: [0, 10500, 3000, 14900], open: true, floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段B, area: [39000, 9200, 42000, 10500], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段B 奥, area: [39000, 10500, 42000, 14900], open: true, floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 厨房, area: [3000, 9200, 17000, 14900], floor: 0, ceiling: 2600, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 倉庫, area: [22000, 9200, 25000, 14900], floor: 0, ceiling: 2600, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 従業員室, area: [25000, 9200, 39000, 14900], floor: 0, ceiling: 2600, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 渡り廊下2, area: [42000, 7400, 46000, 9200], floor: 0, ceiling: 2500, finish: {floor: オーク複合フローリング 幅150, base: 木 こげ茶, wall: 漆喰調塗り壁 白, ceiling: ビニルクロス 白}}
+      - {name: 脱衣室（女）, area: [46000, 1000, 52000, 5000], floor: 0, ceiling: 2500, finish: {floor: オーク複合フローリング 幅150, base: 木 こげ茶, wall: 漆喰調塗り壁 白, ceiling: ビニルクロス 白}}
+      - {name: 湯上がり処, area: [46000, 5000, 52000, 10000], floor: 0, ceiling: 2500, finish: {floor: オーク複合フローリング 幅150, base: 木 こげ茶, wall: 漆喰調塗り壁 白, ceiling: ビニルクロス 白}}
+      - {name: 脱衣室（男）, area: [46000, 10000, 52000, 14000], floor: 0, ceiling: 2500, finish: {floor: オーク複合フローリング 幅150, base: 木 こげ茶, wall: 漆喰調塗り壁 白, ceiling: ビニルクロス 白}}
+      - {name: 大浴場（女）, area: [52000, 1000, 62000, 7500], floor: 0, ceiling: 3200, finish: {floor: 鉄平石, wall: 磁器タイル 灰（床から天井まで）, ceiling: 杉板 こげ茶}}
+      - {name: 大浴場（男）, area: [52000, 7500, 62000, 14000], floor: 0, ceiling: 3200, finish: {floor: 鉄平石, wall: 磁器タイル 灰（床から天井まで）, ceiling: 杉板 こげ茶}}
+    fixtures:
+      - {name: 受付カウンター, kind: reception, center: [25600, -12500], size: [900, 5600, 1000], bottom: 0, facing: west, room: ロビー（吹き抜け）, finish: {top: 御影石 黒, front: 木 こげ茶}}
+      - {name: 受付の背面飾り棚, kind: bookcase, center: [27750, -12500], size: [300, 5600, 2600], bottom: 0, facing: west, room: ロビー（吹き抜け）, finish: {main: 木 こげ茶}}
+      - {name: 浴槽（女）, kind: pool, center: [56000, 2700], size: [6800, 2400, 450], bottom: 0, facing: south, room: 大浴場（女）, finish: {main: 御影石 灰}, water: 30}
+      - {name: 浴槽（男）, kind: pool, center: [56000, 12300], size: [6800, 2400, 450], bottom: 0, facing: north, room: 大浴場（男）, finish: {main: 御影石 灰}, water: 30}
+      - {name: 洗い場（女）, kind: wash_station, center: [57000, 7250], size: [8000, 300, 1200], bottom: 0, facing: south, room: 大浴場（女）, finish: {main: 御影石 黒}, seats: 8}
+      - {name: 洗い場（男）, kind: wash_station, center: [57000, 7750], size: [8000, 300, 1200], bottom: 0, facing: north, room: 大浴場（男）, finish: {main: 御影石 黒}, seats: 8}
+      - {name: 露天の岩風呂（女）, kind: rock_pool, center: [56500, -3300], size: [5600, 3400, 150], bottom: -20, water: 60, finish: {main: 自然石}, note: 床は GL+280。上端 GL+430、湯の面 GL+370}
+      - {name: 露天の岩風呂（男）, kind: rock_pool, center: [56500, 18300], size: [5600, 3400, 150], bottom: -20, water: 60, finish: {main: 自然石}, note: 床は GL+280。上端 GL+430、湯の面 GL+370}
+    furniture:
+      - {name: ロビーのソファ1, kind: sofa, center: [18800, -15600], size: [2200, 900, 750], bottom: 0, facing: north, room: ロビー（吹き抜け）, finish: {main: 布 灰}}
+      - {name: ロビーのソファ2, kind: sofa, center: [18800, -13000], size: [2200, 900, 750], bottom: 0, facing: south, room: ロビー（吹き抜け）, finish: {main: 布 灰}}
+      - {name: ロビーの低い卓1, kind: low_table, center: [18800, -14300], size: [1200, 700, 380], bottom: 0, facing: south, room: ロビー（吹き抜け）, finish: {main: 木 こげ茶}}
+      - {name: ロビーのソファ3, kind: sofa, center: [18800, -11300], size: [2200, 900, 750], bottom: 0, facing: north, room: ロビー（吹き抜け）, finish: {main: 布 灰}}
+      - {name: ロビーのソファ4, kind: sofa, center: [18800, -8700], size: [2200, 900, 750], bottom: 0, facing: south, room: ロビー（吹き抜け）, finish: {main: 布 灰}}
+      - {name: ロビーの低い卓2, kind: low_table, center: [18800, -10000], size: [1200, 700, 380], bottom: 0, facing: south, room: ロビー（吹き抜け）, finish: {main: 木 こげ茶}}
+      - {name: ロビーの敷物1, kind: rug, center: [18800, -14300], size: [3400, 3800, 15], bottom: 0, facing: south, room: ロビー（吹き抜け）, finish: {main: ウール 灰}}
+      - {name: ロビーの敷物2, kind: rug, center: [18800, -10000], size: [3400, 3800, 15], bottom: 0, facing: south, room: ロビー（吹き抜け）, finish: {main: ウール 灰}}
+    lights:
+      - {type: DL1, at: [2000, 8300]}
+      - {type: DL1, at: [5800, 8300]}
+      - {type: DL1, at: [9600, 8300]}
+      - {type: DL1, at: [13400, 8300]}
+      - {type: DL1, at: [17200, 8300]}
+      - {type: DL1, at: [21000, 8300]}
+      - {type: DL1, at: [24800, 8300]}
+      - {type: DL1, at: [28600, 8300]}
+      - {type: DL1, at: [32400, 8300]}
+      - {type: DL1, at: [36200, 8300]}
+      - {type: DL1, at: [40000, 8300]}
+      - {type: DL1, at: [19500, 10800]}
+      - {type: DL1, at: [1500, 9850]}
+      - {type: DL1, at: [40500, 9850]}
+      - {type: DL1, at: [19500, -2000]}
+      - {type: DL1, at: [22500, -2000]}
+      - {type: DL1, at: [21000, -19500]}
+      - {type: DL1, at: [44000, 8300]}
+      - {type: DL1, at: [48000, 7500]}
+      - {type: DL1, at: [50500, 7500]}
+      - {type: DL1, at: [48000, 3000]}
+      - {type: DL1, at: [50500, 3000]}
+      - {type: DL1, at: [48000, 12000]}
+      - {type: DL1, at: [50500, 12000]}
+      - {type: DL2, at: [16000, -5500]}
+      - {type: DL2, at: [18500, -5500]}
+      - {type: DL2, at: [21000, -5500]}
+      - {type: DL2, at: [23500, -5500]}
+      - {type: DL2, at: [26000, -5500]}
+      - {type: DL2, at: [2000, 1900]}
+      - {type: DL2, at: [2000, 5500]}
+      - {type: DL2, at: [5300, 1900]}
+      - {type: DL2, at: [5300, 5500]}
+      - {type: DL2, at: [8600, 1900]}
+      - {type: DL2, at: [8600, 5500]}
+      - {type: DL2, at: [11900, 1900]}
+      - {type: DL2, at: [11900, 5500]}
+      - {type: DL2, at: [16000, 1900]}
+      - {type: DL2, at: [16000, 5500]}
+      - {type: DL2, at: [19300, 1900]}
+      - {type: DL2, at: [19300, 5500]}
+      - {type: DL2, at: [22600, 1900]}
+      - {type: DL2, at: [22600, 5500]}
+      - {type: DL2, at: [25900, 1900]}
+      - {type: DL2, at: [25900, 5500]}
+      - {type: DL2, at: [30000, 3700]}
+      - {type: DL2, at: [33000, 3700]}
+      - {type: DL2, at: [36000, 3700]}
+      - {type: DL2, at: [39000, 3700]}
+      - {type: DL3, at: [54000, 2700]}
+      - {type: DL3, at: [54000, 5500]}
+      - {type: DL3, at: [54000, 9500]}
+      - {type: DL3, at: [54000, 12300]}
+      - {type: DL3, at: [56000, 2700]}
+      - {type: DL3, at: [56000, 5500]}
+      - {type: DL3, at: [56000, 9500]}
+      - {type: DL3, at: [56000, 12300]}
+      - {type: DL3, at: [58000, 2700]}
+      - {type: DL3, at: [58000, 5500]}
+      - {type: DL3, at: [58000, 9500]}
+      - {type: DL3, at: [58000, 12300]}
+      - {type: DL3, at: [60000, 2700]}
+      - {type: DL3, at: [60000, 5500]}
+      - {type: DL3, at: [60000, 9500]}
+      - {type: DL3, at: [60000, 12300]}
+    stairs:
+      - {name: 階段A, area: [100, 10500, 2900, 14800], up: north, kind: return, steps: 24, landing: 1440, gap: 100, turn: east, rail: both, finish: {tread: 長尺シート 灰, side: 塗装 ライトグレー}}
+      - {name: 階段B, area: [39100, 10500, 41900, 14800], up: north, kind: return, steps: 24, landing: 1440, gap: 100, turn: east, rail: both, finish: {tread: 長尺シート 灰, side: 塗装 ライトグレー}}
+      - {name: ロビーの階段, area: [14600, -13210, 16100, -7000], up: north, kind: straight, steps: 24, rail: both, finish: {tread: オーク, side: 塗装 白}}
+
+  - name: 2F
+    fl: 4500
+    walls:
+      exterior:
+        - {path: [[0, 0], [42000, 0], [42000, 14900], [0, 14900]], outside: 120, inside: 100, finish: 吹付タイル 淡いグレージュ}
+        - {path: [[14000, -18000], [28000, -18000], [28000, -4000], [14000, -4000]], outside: 120, inside: 100, finish: 漆喰調塗り壁 白}
+      interior:
+        - {from: [0, 7400], to: [42000, 7400], thickness: 200}
+        - {from: [0, 9200], to: [42000, 9200], thickness: 200}
+        - {from: [17000, 12300], to: [22000, 12300], thickness: 200}
+        - {from: [19500, 12300], to: [19500, 14900], thickness: 200}
+        - {from: [3000, 9200], to: [3000, 14900], thickness: 200}
+        - {from: [17000, 9200], to: [17000, 14900], thickness: 200}
+        - {from: [22000, 9200], to: [22000, 14900], thickness: 200}
+        - {from: [25000, 9200], to: [25000, 14900], thickness: 200}
+        - {from: [39000, 9200], to: [39000, 14900], thickness: 200}
+        - {from: [21000, 0], to: [21000, 7400], thickness: 200}
+        - {from: [28000, 0], to: [28000, 7400], thickness: 200}
+    openings:
+      - {id: AW3-1, mark: AW3, center: [3500, 0], along: x, width: 5400, height: 2600, sill: 300, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [], glass: clear}
+      - {id: AW3-2, mark: AW3, center: [10500, 0], along: x, width: 5400, height: 2600, sill: 300, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [], glass: clear}
+      - {id: AW3-3, mark: AW3, center: [17500, 0], along: x, width: 5400, height: 2600, sill: 300, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [], glass: clear}
+      - {id: AW3-4, mark: AW3, center: [24500, 0], along: x, width: 5400, height: 2600, sill: 300, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [], glass: clear}
+      - {id: AW3-5, mark: AW3, center: [31500, 0], along: x, width: 5400, height: 2600, sill: 300, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [], glass: clear}
+      - {id: AW3-6, mark: AW3, center: [38500, 0], along: x, width: 5400, height: 2600, sill: 300, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [], glass: clear}
+      - {id: AW4-1, mark: AW4, center: [6500, 14900], along: x, width: 2400, height: 1200, sill: 900, kind: sliding, color: アルミ 濃茶, panels: 2, glass: frosted}
+      - {id: AW4-2, mark: AW4, center: [13500, 14900], along: x, width: 2400, height: 1200, sill: 900, kind: sliding, color: アルミ 濃茶, panels: 2, glass: frosted}
+      - {id: AW4-3, mark: AW4, center: [28500, 14900], along: x, width: 2400, height: 1200, sill: 900, kind: sliding, color: アルミ 濃茶, panels: 2, glass: frosted}
+      - {id: AW4-4, mark: AW4, center: [35500, 14900], along: x, width: 2400, height: 1200, sill: 900, kind: sliding, color: アルミ 濃茶, panels: 2, glass: frosted}
+      - {id: AW5-1, mark: AW5, center: [1500, 14900], along: x, width: 900, height: 1200, sill: 1500, kind: fixed, color: アルミ 濃茶, glass: frosted}
+      - {id: AW5-2, mark: AW5, center: [40500, 14900], along: x, width: 900, height: 1200, sill: 1500, kind: fixed, color: アルミ 濃茶, glass: frosted}
+      - {id: AW6-1, mark: AW6, center: [0, 8300], along: y, width: 1000, height: 2000, sill: 200, kind: fixed, color: アルミ 濃茶, glass: clear}
+      - {id: AW6-2, mark: AW6, center: [42000, 8300], along: y, width: 1000, height: 2000, sill: 200, kind: fixed, color: アルミ 濃茶, glass: clear}
+      - {id: AW7-1, mark: AW7, center: [21000, -4000], along: x, width: 6000, height: 1500, sill: 900, kind: curtain, color: アルミ 濃茶, cols: 4, rows: [], glass: clear}
+      - {id: EV1-1, mark: EV1, center: [18250, 12300], along: x, width: 900, height: 2100, sill: 0, kind: elevator, color: ステンレス ヘアライン, swing: south, face: south}
+      - {id: EV1-2, mark: EV1, center: [20750, 12300], along: x, width: 900, height: 2100, sill: 0, kind: elevator, color: ステンレス ヘアライン, swing: south, face: south}
+      - {id: O2-1, mark: O2, center: [19500, 9200], along: x, width: 1500, height: 2400, sill: 0, kind: open, color: 木目 こげ茶}
+      - {id: SD2-1, mark: SD2, center: [1500, 9200], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 塗装 ライトグレー, hinge: east, swing: south}
+      - {id: SD2-2, mark: SD2, center: [40500, 9200], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 塗装 ライトグレー, hinge: west, swing: south}
+      - {id: SD2-3, mark: SD2, center: [23500, 9200], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 塗装 ライトグレー, hinge: west, swing: north}
+      - {id: SD2-4, mark: SD2, center: [4500, 9200], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 塗装 ライトグレー, hinge: east, swing: north}
+      - {id: SD3-1, mark: SD3, center: [5000, 7400], along: x, width: 1800, height: 2400, sill: 0, kind: double, color: 木目 こげ茶, swing: south}
+      - {id: SD3-2, mark: SD3, center: [16000, 7400], along: x, width: 1800, height: 2400, sill: 0, kind: double, color: 木目 こげ茶, swing: south}
+      - {id: SD3-3, mark: SD3, center: [24500, 7400], along: x, width: 1800, height: 2400, sill: 0, kind: double, color: 木目 こげ茶, swing: south}
+      - {id: SD3-4, mark: SD3, center: [35000, 7400], along: x, width: 1800, height: 2400, sill: 0, kind: double, color: 木目 こげ茶, swing: south}
+      - {id: SD3-5, mark: SD3, center: [32000, 9200], along: x, width: 1800, height: 2400, sill: 0, kind: double, color: 木目 こげ茶, swing: north}
+    rooms:
+      - {name: 吹き抜け, area: [14000, -18000, 28000, -7000], void: true, floor: 0, ceiling: 2600, finish: {wall: 漆喰調塗り壁 白, ceiling: 杉板 こげ茶}}
+      - {name: 図書室, area: [14000, -7000, 28000, -4000], floor: 0, ceiling: 2600, finish: {floor: オーク複合フローリング 幅150, base: 木 こげ茶, wall: 漆喰調塗り壁 白, ceiling: 杉板 こげ茶}}
+      - {name: 宴会場, area: [0, 0, 21000, 7400], floor: 0, ceiling: 3200, finish: {floor: タイルカーペット 茶, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: 会議室, area: [21000, 0, 28000, 7400], floor: 0, ceiling: 3200, finish: {floor: タイルカーペット 茶, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: 食事処, area: [28000, 0, 42000, 7400], floor: 0, ceiling: 3200, finish: {floor: タイルカーペット 茶, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: 廊下, area: [0, 7400, 42000, 9200], floor: 0, ceiling: 2400, finish: {floor: タイルカーペット 茶, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: EVホール, area: [17000, 9200, 22000, 12300], floor: 0, ceiling: 2400, finish: {floor: タイルカーペット 茶, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: EV1, area: [17000, 12300, 19500, 14900], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: EV2, area: [19500, 12300, 22000, 14900], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段A, area: [0, 9200, 3000, 10500], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段A 奥, area: [0, 10500, 3000, 14900], void: true, open: true, floor: 0, ceiling: 2400, finish: {wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段B, area: [39000, 9200, 42000, 10500], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段B 奥, area: [39000, 10500, 42000, 14900], void: true, open: true, floor: 0, ceiling: 2400, finish: {wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 配膳室, area: [3000, 9200, 17000, 14900], floor: 0, ceiling: 2600, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 倉庫, area: [22000, 9200, 25000, 14900], floor: 0, ceiling: 2600, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 談話室, area: [25000, 9200, 39000, 14900], floor: 0, ceiling: 2700, finish: {floor: タイルカーペット 茶, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+    fixtures:
+      - {name: 本棚, kind: bookcase, center: [16500, -4250], size: [3000, 300, 1800], bottom: 0, facing: south, room: 図書室, finish: {main: 木 こげ茶}, books: true}
+    lights:
+      - {type: DL1, at: [2000, 8300]}
+      - {type: DL1, at: [5800, 8300]}
+      - {type: DL1, at: [9600, 8300]}
+      - {type: DL1, at: [13400, 8300]}
+      - {type: DL1, at: [17200, 8300]}
+      - {type: DL1, at: [21000, 8300]}
+      - {type: DL1, at: [24800, 8300]}
+      - {type: DL1, at: [28600, 8300]}
+      - {type: DL1, at: [32400, 8300]}
+      - {type: DL1, at: [36200, 8300]}
+      - {type: DL1, at: [40000, 8300]}
+      - {type: DL1, at: [19500, 10800]}
+      - {type: DL1, at: [1500, 9850]}
+      - {type: DL1, at: [40500, 9850]}
+      - {type: DL2, at: [15500, -16500]}
+      - {type: DL2, at: [15500, -13500]}
+      - {type: DL2, at: [15500, -10500]}
+      - {type: DL2, at: [18250, -16500]}
+      - {type: DL2, at: [18250, -13500]}
+      - {type: DL2, at: [18250, -10500]}
+      - {type: DL2, at: [23750, -16500]}
+      - {type: DL2, at: [23750, -13500]}
+      - {type: DL2, at: [23750, -10500]}
+      - {type: DL2, at: [26500, -16500]}
+      - {type: DL2, at: [26500, -13500]}
+      - {type: DL2, at: [26500, -10500]}
+      - {type: DL2, at: [16000, -5500]}
+      - {type: DL2, at: [18500, -5500]}
+      - {type: DL2, at: [21000, -5500]}
+      - {type: DL2, at: [23500, -5500]}
+      - {type: DL2, at: [26000, -5500]}
+      - {type: DL2, at: [2000, 1900]}
+      - {type: DL2, at: [2000, 5500]}
+      - {type: DL2, at: [5400, 1900]}
+      - {type: DL2, at: [5400, 5500]}
+      - {type: DL2, at: [8800, 1900]}
+      - {type: DL2, at: [8800, 5500]}
+      - {type: DL2, at: [12200, 1900]}
+      - {type: DL2, at: [12200, 5500]}
+      - {type: DL2, at: [15600, 1900]}
+      - {type: DL2, at: [15600, 5500]}
+      - {type: DL2, at: [19000, 1900]}
+      - {type: DL2, at: [19000, 5500]}
+      - {type: DL2, at: [22400, 1900]}
+      - {type: DL2, at: [22400, 5500]}
+      - {type: DL2, at: [25800, 1900]}
+      - {type: DL2, at: [25800, 5500]}
+      - {type: DL2, at: [29200, 1900]}
+      - {type: DL2, at: [29200, 5500]}
+      - {type: DL2, at: [32600, 1900]}
+      - {type: DL2, at: [32600, 5500]}
+      - {type: DL2, at: [36000, 1900]}
+      - {type: DL2, at: [36000, 5500]}
+      - {type: DL2, at: [39400, 1900]}
+      - {type: DL2, at: [39400, 5500]}
+      - {type: DL2, at: [27000, 12000]}
+      - {type: DL2, at: [30300, 12000]}
+      - {type: DL2, at: [33600, 12000]}
+      - {type: DL2, at: [36900, 12000]}
+      - {type: PD2, at: [21000, -9500]}
+      - {type: PD2, at: [21000, -12500]}
+      - {type: PD2, at: [21000, -15500]}
+    stairs:
+      - {name: 階段A, area: [100, 10500, 2900, 14800], up: north, kind: return, steps: 22, landing: 1700, gap: 100, turn: east, rail: both, finish: {tread: 長尺シート 灰, side: 塗装 ライトグレー}}
+      - {name: 階段B, area: [39100, 10500, 41900, 14800], up: north, kind: return, steps: 22, landing: 1700, gap: 100, turn: east, rail: both, finish: {tread: 長尺シート 灰, side: 塗装 ライトグレー}}
+    # 手すりの path は、図面の範囲より端を 20 ずつ短くする（道具が笠木を両端へ 20 延ばすため）
+    railings:
+      - {name: 吹き抜け 西, path: [[14120, -7000], [14580, -7000]], height: 1100, kind: glass}
+      - {name: 吹き抜け 東, path: [[16120, -7000], [27880, -7000]], height: 1100, kind: glass}
+
+  - name: 3F
+    fl: 8500
+    walls: &walls3
+      exterior:
+        - {path: [[0, 0], [42000, 0], [42000, 14900], [0, 14900]], outside: 120, inside: 100, finish: 吹付タイル 淡いグレージュ}
+      interior:
+        - {from: [0, 7400], to: [42000, 7400], thickness: 200}
+        - {from: [0, 9200], to: [42000, 9200], thickness: 200}
+        - {from: [17000, 12300], to: [22000, 12300], thickness: 200}
+        - {from: [19500, 12300], to: [19500, 14900], thickness: 200}
+        - {from: [3000, 9200], to: [3000, 14900], thickness: 200}
+        - {from: [17000, 9200], to: [17000, 14900], thickness: 200}
+        - {from: [22000, 9200], to: [22000, 14900], thickness: 200}
+        - {from: [25000, 9200], to: [25000, 14900], thickness: 200}
+        - {from: [39000, 9200], to: [39000, 14900], thickness: 200}
+        - {from: [7000, 0], to: [7000, 7400], thickness: 200}
+        - {from: [14000, 0], to: [14000, 7400], thickness: 200}
+        - {from: [21000, 0], to: [21000, 7400], thickness: 200}
+        - {from: [28000, 0], to: [28000, 7400], thickness: 200}
+        - {from: [35000, 0], to: [35000, 7400], thickness: 200}
+        - {from: [10000, 9200], to: [10000, 14900], thickness: 200}
+        - {from: [32000, 9200], to: [32000, 14900], thickness: 200}
+    openings: &openings3
+      - {id: AW5-1, mark: AW5, center: [1500, 14900], along: x, width: 900, height: 1200, sill: 1500, kind: fixed, color: アルミ 濃茶, glass: frosted}
+      - {id: AW5-2, mark: AW5, center: [40500, 14900], along: x, width: 900, height: 1200, sill: 1500, kind: fixed, color: アルミ 濃茶, glass: frosted}
+      - {id: AW6-1, mark: AW6, center: [0, 8300], along: y, width: 1000, height: 2000, sill: 200, kind: fixed, color: アルミ 濃茶, glass: clear}
+      - {id: AW6-2, mark: AW6, center: [42000, 8300], along: y, width: 1000, height: 2000, sill: 200, kind: fixed, color: アルミ 濃茶, glass: clear}
+      - {id: EV1-1, mark: EV1, center: [18250, 12300], along: x, width: 900, height: 2100, sill: 0, kind: elevator, color: ステンレス ヘアライン, swing: south, face: south}
+      - {id: EV1-2, mark: EV1, center: [20750, 12300], along: x, width: 900, height: 2100, sill: 0, kind: elevator, color: ステンレス ヘアライン, swing: south, face: south}
+      - {id: O2-1, mark: O2, center: [19500, 9200], along: x, width: 1500, height: 2400, sill: 0, kind: open, color: 木目 こげ茶}
+      - {id: SD2-1, mark: SD2, center: [1500, 9200], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 塗装 ライトグレー, hinge: east, swing: south}
+      - {id: SD2-2, mark: SD2, center: [40500, 9200], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 塗装 ライトグレー, hinge: west, swing: south}
+      - {id: SD2-3, mark: SD2, center: [23500, 9200], along: x, width: 900, height: 2100, sill: 0, kind: hinged, color: 塗装 ライトグレー, hinge: west, swing: north}
+    place: &place3
+      - {unit: A, as: "01", at: [0, 0]}
+      - {unit: A, as: "02", at: [7000, 0], mirror: x}
+      - {unit: A, as: "03", at: [14000, 0]}
+      - {unit: A, as: "04", at: [21000, 0], mirror: x}
+      - {unit: A, as: "05", at: [28000, 0]}
+      - {unit: A, as: "06", at: [35000, 0], mirror: x}
+      - {unit: B, as: "07", at: [3000, 9200]}
+      - {unit: B, as: "08", at: [10000, 9200], mirror: x}
+      - {unit: B, as: "09", at: [25000, 9200]}
+      - {unit: B, as: "10", at: [32000, 9200], mirror: x}
+    rooms:
+      - {name: 廊下, area: [0, 7400, 42000, 9200], floor: 0, ceiling: 2400, finish: {floor: タイルカーペット 茶, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: EVホール, area: [17000, 9200, 22000, 12300], floor: 0, ceiling: 2400, finish: {floor: タイルカーペット 茶, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: EV1, area: [17000, 12300, 19500, 14900], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: EV2, area: [19500, 12300, 22000, 14900], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段A, area: [0, 9200, 3000, 10500], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段A 奥, area: [0, 10500, 3000, 14900], void: true, open: true, floor: 0, ceiling: 2400, finish: {wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段B, area: [39000, 9200, 42000, 10500], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段B 奥, area: [39000, 10500, 42000, 14900], void: true, open: true, floor: 0, ceiling: 2400, finish: {wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: リネン室, area: [22000, 9200, 25000, 14900], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+    lights: &lights3
+      - {type: DL1, at: [2000, 8300]}
+      - {type: DL1, at: [5800, 8300]}
+      - {type: DL1, at: [9600, 8300]}
+      - {type: DL1, at: [13400, 8300]}
+      - {type: DL1, at: [17200, 8300]}
+      - {type: DL1, at: [21000, 8300]}
+      - {type: DL1, at: [24800, 8300]}
+      - {type: DL1, at: [28600, 8300]}
+      - {type: DL1, at: [32400, 8300]}
+      - {type: DL1, at: [36200, 8300]}
+      - {type: DL1, at: [40000, 8300]}
+      - {type: DL1, at: [19500, 10800]}
+      - {type: DL1, at: [1500, 9850]}
+      - {type: DL1, at: [40500, 9850]}
+    stairs:
+      - {name: 階段A, area: [100, 10500, 2900, 14800], up: north, kind: return, steps: 18, landing: 2220, gap: 100, turn: east, rail: both, finish: {tread: 長尺シート 灰, side: 塗装 ライトグレー}}
+      - {name: 階段B, area: [39100, 10500, 41900, 14800], up: north, kind: return, steps: 18, landing: 2220, gap: 100, turn: east, rail: both, finish: {tread: 長尺シート 灰, side: 塗装 ライトグレー}}
+    railings: &railings3
+      - {name: バルコニー, path: [[20, -1440], [41980, -1440]], height: 1100, kind: glass}
+      - {name: バルコニーの仕切り1, path: [[0, -1450], [0, -170]], height: 2300, kind: wall, thickness: 100, finish: 板 白}
+      - {name: バルコニーの仕切り2, path: [[7000, -1450], [7000, -170]], height: 2300, kind: wall, thickness: 100, finish: 板 白}
+      - {name: バルコニーの仕切り3, path: [[14000, -1450], [14000, -170]], height: 2300, kind: wall, thickness: 100, finish: 板 白}
+      - {name: バルコニーの仕切り4, path: [[21000, -1450], [21000, -170]], height: 2300, kind: wall, thickness: 100, finish: 板 白}
+      - {name: バルコニーの仕切り5, path: [[28000, -1450], [28000, -170]], height: 2300, kind: wall, thickness: 100, finish: 板 白}
+      - {name: バルコニーの仕切り6, path: [[35000, -1450], [35000, -170]], height: 2300, kind: wall, thickness: 100, finish: 板 白}
+      - {name: バルコニーの仕切り7, path: [[42000, -1450], [42000, -170]], height: 2300, kind: wall, thickness: 100, finish: 板 白}
+  - {name: 4F, fl: 11800, same_as: 3F}
+  - {name: 5F, fl: 15100, same_as: 3F}
+  - {name: 6F, fl: 18400, same_as: 3F}
+  # 7階は、上へ上る階段が無く、階段の奥の上に天井がある。ほかは3階と同じ
+  - name: 7F
+    fl: 21700
+    walls: *walls3
+    openings: *openings3
+    place: *place3
+    railings: *railings3
+    lights: *lights3
+    rooms:
+      - {name: 廊下, area: [0, 7400, 42000, 9200], floor: 0, ceiling: 2400, finish: {floor: タイルカーペット 茶, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: EVホール, area: [17000, 9200, 22000, 12300], floor: 0, ceiling: 2400, finish: {floor: タイルカーペット 茶, base: 木 こげ茶, wall: ビニルクロス 白, ceiling: ビニルクロス 白}}
+      - {name: EV1, area: [17000, 12300, 19500, 14900], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: EV2, area: [19500, 12300, 22000, 14900], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段A, area: [0, 9200, 3000, 10500], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段A 奥, area: [0, 10500, 3000, 14900], void: true, floor: 0, ceiling: 2900, finish: {wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段B, area: [39000, 9200, 42000, 10500], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: 階段B 奥, area: [39000, 10500, 42000, 14900], void: true, floor: 0, ceiling: 2900, finish: {wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+      - {name: リネン室, area: [22000, 9200, 25000, 14900], floor: 0, ceiling: 2400, finish: {floor: 長尺シート 灰, wall: 塗装 ライトグレー, ceiling: 塗装 ライトグレー}}
+
+roofs:
+  - {name: 宿泊棟, storey: "7F", kind: flat, area: [0, 0, 42000, 14900], top: 25100, parapet: 800, thickness: 200, finish: {top: シート防水 灰, coping: アルミ 濃茶}}
+  - {name: ロビー棟, storey: "2F", kind: irimoya, area: [14000, -18000, 28000, -4000], ridge_along: y, eave_height: 7700, slope: 0.4, thickness: 250, eaves: 1200, gable: {inset: 2600, verge: 500}, tile: [265, 235], finish: {top: いぶし瓦 桟瓦葺き, fascia: 杉板 こげ茶, soffit: 杉板 こげ茶}}
+  - {name: 大浴場棟, storey: "1F", kind: hip, area: [46000, 1000, 62000, 14000], eave_height: 4000, slope: 0.4, thickness: 200, eaves: 900, seam: 455, finish: {top: ガルバリウム鋼板 立てはぜ葺き 黒, fascia: ガルバリウム鋼板 立てはぜ葺き 黒, soffit: 杉板 こげ茶}}
+  - {name: 渡り廊下1, storey: "1F", kind: shed, high: north, area: [17000, -4000, 25000, 0], eave_height: 3900, slope: 0.05, thickness: 150, eaves: 0, verges: 500, seam: 455, finish: {top: ガルバリウム鋼板 立てはぜ葺き 黒, fascia: ガルバリウム鋼板 立てはぜ葺き 黒, soffit: 杉板 こげ茶}}
+  - {name: 渡り廊下2, storey: "1F", kind: gable, ridge_along: x, area: [42000, 7400, 46000, 9200], eave_height: 3400, slope: 0.4, thickness: 150, eaves: 500, verges: 0, seam: 455, finish: {top: ガルバリウム鋼板 立てはぜ葺き 黒, fascia: ガルバリウム鋼板 立てはぜ葺き 黒, soffit: 杉板 こげ茶}}
+  - {name: 車寄せ, storey: "1F", kind: shed, high: north, area: [16500, -26500, 25500, -18000], eave_height: 3700, slope: 0.05, thickness: 200, eaves: 700, verges: 700, seam: 455, finish: {top: ガルバリウム鋼板 立てはぜ葺き 黒, fascia: ガルバリウム鋼板 立てはぜ葺き 黒, soffit: 杉板 こげ茶}}
+foundation: {top: 250, finish: コンクリート打放し}
+exterior_finish: 吹付タイル 淡いグレージュ
+details: {baseboard: [60, 9], casing: [25, 10], window_frame: 40}
+
+outdoor:
+  - {name: 車寄せの柱, kind: post, centers: [[17500, -25500], [24500, -25500]], size: [400, 400, 3550], finish: コンクリート打放し}
+  - {name: 車寄せの床, kind: slab, area: [14500, -28000, 27500, -21120], top: 280, finish: 御影石 バーナー仕上げ}
+  - {name: 構内の車路, kind: paving, area: [4000, -36000, 38000, -28000], top: 30, finish: アスファルト}
+  - {name: 駐車場, kind: paving, area: [38000, -36000, 70000, -14000], top: 30, finish: アスファルト}
+  - {name: 露天風呂の床（女）, kind: slab, area: [52120, -7000, 61880, 880], top: 280, finish: 鉄平石}
+  - {name: 露天風呂の床（男）, kind: slab, area: [52120, 14120, 61880, 22000], top: 280, finish: 鉄平石}
+  - {name: 前庭の芝1, kind: lawn, area: [-11000, -35000, 4000, -1000], top: 20, finish: 芝}
+  - {name: 前庭の芝2, kind: lawn, area: [4000, -28000, 13800, -1000], top: 20, finish: 芝}
+  - {name: 東庭の芝, kind: lawn, area: [28200, -14000, 45000, -1000], top: 20, finish: 芝}
+  - {name: 北庭の芝, kind: lawn, area: [-11000, 15200, 45000, 23000], top: 20, finish: 芝}
+  - {name: 前面道路, kind: road, area: [-12000, -42000, 72000, -36000], top: -30, finish: アスファルト}
+  - {name: 露天風呂の塀（女）, kind: fence, path: [[52100, 880], [52100, -7120], [62000, -7120], [62000, 880]], height: 2600, thickness: 100, side: inside, finish: 杉板 こげ茶}
+  - {name: 露天風呂の塀（男）, kind: fence, path: [[52100, 14120], [52100, 22120], [62000, 22120], [62000, 14120]], height: 2600, thickness: 100, side: inside, finish: 杉板 こげ茶}
+  - {name: モミジ, kind: tree, centers: [[9000, -14500], [8000, -8500], [33000, -8500], [59800, -5600]], size: [4000, 4000, 5500]}
+  - {name: シラカシ, kind: tree, centers: [[-7000, -20000], [-7000, -8000], [42500, -8000], [-7000, 19000], [20000, 19500]], size: [3500, 3500, 6500]}
+  - {name: ツツジ, kind: shrub, centers: [[5500, -26500], [6600, -26500], [7700, -26500], [8800, -26500], [9900, -26500], [11000, -26500], [12100, -26500], [29500, -12800], [30600, -12800], [31700, -12800], [32800, -12800], [33900, -12800], [35000, -12800], [36100, -12800], [53200, -6200], [54300, -6300], [61000, -1200]], size: [900, 900, 700]}
+
+finishes:
+  吹付タイル 淡いグレージュ: 吹付タイル 淡いグレージュ
+  漆喰調塗り壁 白: 漆喰調塗り壁 白
+  コンクリート打放し: コンクリート打放し（車寄せの柱は 400 角）
+  杉板 こげ茶: 杉板 こげ茶（露天風呂の塀は縦張り）
+  いぶし瓦 桟瓦葺き: いぶし瓦 桟瓦葺き
+  ガルバリウム鋼板 立てはぜ葺き 黒: ガルバリウム鋼板 立てはぜ葺き 黒（働き幅 455）
+  シート防水 灰: シート防水 灰
+  アルミ 濃茶: アルミ 濃茶（笠木）
+  磁器タイル 灰: 磁器タイル 灰
+  磁器タイル 白: 磁器タイル 白
+  大理石調タイル 600角 ベージュ: 大理石調タイル 600角 ベージュ
+  石 灰: 石 灰
+  ビニルクロス 白: ビニルクロス 白
+  オーク複合フローリング 幅150: オーク複合フローリング 幅150
+  木 こげ茶: 木 こげ茶
+  タイルカーペット 茶: タイルカーペット 茶
+  畳: 畳
+  じゅらく壁 ベージュ: じゅらく壁 ベージュ
+  杉柾の天井板: 杉柾の天井板
+  カーペット 砂色: カーペット 砂色
+  樹脂パネル 白: 樹脂パネル 白
+  鉄平石: 鉄平石
+  長尺シート 灰: 長尺シート 灰
+  塗装 ライトグレー: 塗装 ライトグレー
+  オーク: オーク（ロビーの階段の踏面）
+  塗装 白: 塗装 白（ロビーの階段の側面）
+  板 白: 板 白（バルコニーの仕切り 厚さ 100）
+  御影石 バーナー仕上げ: 御影石 バーナー仕上げ
+  アスファルト: アスファルト
+  芝: 芝
+  磁器タイル 灰（床から天井まで）: 磁器タイル 灰 300×600（大浴場の壁。床から天井まで）
+  御影石 黒: 御影石 黒（受付カウンターの天板、洗い場）
+  御影石 灰: 御影石 灰（大浴場の浴槽の縁）
+  布 灰: 布 灰（ソファ）
+  布 紺: 布 紺（座椅子）
+  ウール 灰: ウール 灰（敷物）
+  白い布: 白い布（ベッド）
+  白: 白（客室の浴槽・洗面台・便器）
+  自然石: 縁は自然石を並べる（露天の岩風呂）
+
+light_types:
+  DL1: {kind: downlight, diameter: 100, lumen: 600, kelvin: 2700}
+  DL2: {kind: downlight, diameter: 150, lumen: 1500, kelvin: 2700}
+  DL3: {kind: downlight, diameter: 150, lumen: 1200, kelvin: 2700}
+  PD1: {kind: lantern, diameter: 450, lumen: 1600, kelvin: 2700, bottom: 1750}
+  PD2: {kind: lantern, diameter: 900, lumen: 6000, kelvin: 2700, bottom: 300}     # 2階の床から
+
+views:
+  - {sheet: A-03_配置図, kind: site, origin: [24800, 68800], u: +x, v: +y}
+  - {sheet: A-04_1階平面図, kind: plan, storey: "1F", origin: [10400, 34800], u: +x, v: +y}
+  - {sheet: A-05_2階平面図, kind: plan, storey: "2F", origin: [15000, 30000], u: +x, v: +y}
+  - {sheet: A-06_3〜7階平面図（基準階）, kind: plan, storey: ["3F", "4F", "5F", "6F", "7F"], origin: [8250, 18300], u: +x, v: +y}
+  # 客室1つだけの平面。plan にすると階の全部の壁と比べるので interior とし、寸法だけを比べる。301号室と307号室に当てる
+  - {sheet: A-07_客室詳細図, kind: interior, storey: "3F", origin: [2250, 3750], u: +x, v: +y, range: [1300, 2000, 10000, 12900]}
+  - {sheet: A-07_客室詳細図, kind: interior, storey: "3F", origin: [8750, -3950], u: +x, v: +y, range: [10600, 4200, 19500, 12900]}
+  # 立面図は、1行目が寸法の照合用。at のある行が、その面の建具の線の照合用
+  - {sheet: A-08_南立面図, kind: elevation, origin: [12000, 14000], u: +x, v: +z}
+  - {sheet: A-08_南立面図, kind: elevation, storey: ["2F", "3F", "4F", "5F", "6F", "7F"], origin: [12000, 14000], u: +x, v: +z, at: 0}
+  - {sheet: A-08_南立面図, kind: elevation, origin: [12000, 14000], u: +x, v: +z, at: -18000}
+  - {sheet: A-08_南立面図, kind: elevation, origin: [12000, 14000], u: +x, v: +z, at: -21000}
+  - {sheet: A-08_南立面図, kind: elevation, origin: [12000, 14000], u: +x, v: +z, at: 1000}
+  # 1階の南面。渡り廊下に隠れる O1 を除く
+  - {sheet: A-08_南立面図, kind: elevation, storey: "1F", origin: [12000, 14000], u: +x, v: +z, range: [11000, 13900, 26000, 18500], at: 0}
+  - {sheet: A-08_南立面図, kind: elevation, storey: "1F", origin: [12000, 14000], u: +x, v: +z, range: [40000, 13900, 55000, 18500], at: 0}
+  - {sheet: A-09_北立面図, kind: elevation, origin: [73000, 14000], u: -x, v: +z}
+  - {sheet: A-09_北立面図, kind: elevation, origin: [73000, 14000], u: -x, v: +z, at: 14900}
+  - {sheet: A-09_北立面図, kind: elevation, origin: [73000, 14000], u: -x, v: +z, at: 14000}
+  - {sheet: A-10_東・西立面図, kind: elevation, origin: [31200, 33000], u: -y, v: +z, range: [2000, 24000, 66000, 60000]}
+  - {sheet: A-10_東・西立面図, kind: elevation, origin: [31200, 33000], u: -y, v: +z, range: [2000, 24000, 66000, 60000], at: 0}
+  - {sheet: A-10_東・西立面図, kind: elevation, storey: "1F", origin: [31200, 33000], u: -y, v: +z, range: [31300, 24000, 66000, 60000], at: 14000}
+  - {sheet: A-10_東・西立面図, kind: elevation, storey: "1F", origin: [31200, 33000], u: -y, v: +z, range: [31300, 24000, 66000, 60000], at: 17000}
+  - {sheet: A-10_東・西立面図, kind: elevation, origin: [95400, 33000], u: +y, v: +z, range: [66100, 24000, 120000, 60000]}
+  - {sheet: A-10_東・西立面図, kind: elevation, storey: ["2F", "3F", "4F", "5F", "6F", "7F"], origin: [95400, 33000], u: +y, v: +z, range: [66100, 24000, 120000, 60000], at: 42000}
+  - {sheet: A-11_断面図, kind: section, origin: [32000, 17000], u: +y, v: +z, range: [3000, 12000, 52000, 45000]}
+  - {sheet: A-11_断面図, kind: section, origin: [60000, 17000], u: +y, v: +z, range: [56000, 12000, 80000, 30000]}
+  # ロビー 西面・南面、大浴場（女）南面
+  - {sheet: A-12_ロビー・大浴場展開図, kind: interior, origin: [19500, 16500], u: +y, v: +z, range: [500, 16000, 17000, 26000], at: 14000}
+  - {sheet: A-12_ロビー・大浴場展開図, kind: interior, origin: [50900, 16500], u: -x, v: +z, range: [22000, 16000, 39000, 26000], at: -18000}
+  - {sheet: A-12_ロビー・大浴場展開図, kind: interior, origin: [65000, 6000], u: -x, v: +z, range: [500, 5500, 14000, 11500], at: 1000}
+  # 301号室の和室・寝室 南面、広縁 南面、和室 北面、307号室の寝室 北面
+  - {sheet: A-13_客室展開図, kind: interior, storey: "3F", origin: [8400, 250], u: -x, v: +z, range: [900, 8500, 8700, 12100], at: 1800}
+  - {sheet: A-13_客室展開図, kind: interior, storey: "3F", origin: [18400, 250], u: -x, v: +z, range: [10800, 8500, 18900, 12100], at: 0}
+  - {sheet: A-13_客室展開図, kind: interior, storey: "3F", origin: [-1665, -5500], u: +x, v: +z, range: [900, 2700, 5700, 6300], at: 5600}
+  - {sheet: A-13_客室展開図, kind: interior, storey: "3F", origin: [8400, -5500], u: +x, v: +z, range: [10800, 2700, 18900, 6300], at: 14900}
+
+sources:
+  site: {sheet: A-02・A-03, how: 記載, note: "緯度・経度は A-02。敷地は A-03 の寸法の合計。東西 84,000、南北 60,000"}
+  grid: {sheet: A-04, how: 記載, note: X4 は A-05}
+  storeys.fl: {sheet: A-08・A-06, how: 記載, note: "2階 GL+4,500、3階 GL+8,500、4階から上は 3,300 ずつ"}
+  walls.厚さ: {sheet: A-02, how: 記載, note: 外へ 120・内へ 100、間仕切り 200、境の壁 220、客室の中 130}
+  walls.1F: {sheet: A-04, how: 計算, note: 通り芯の寸法の足し算}
+  walls.2F: {sheet: A-05, how: 計算, note: 同上}
+  walls.3F: {sheet: A-06, how: 計算, note: 同上}
+  openings.大きさ: {sheet: A-01, how: 記載, note: 幅・高さ・下端・色・ガラス}
+  openings.位置: {sheet: A-04・A-05・A-06・A-07, how: 計算, note: 穴の端までの寸法から中心を求めた}
+  openings.吊元と開く側: {sheet: A-04〜A-07, how: 記載, note: 扇形の中心。WD6 の引く向きは破線}
+  rooms.finish: {sheet: A-02, how: 記載, note: 内部仕上表}
+  rooms.ceiling: {sheet: A-02, how: 記載, note: A-11・A-13 とも一致}
+  rooms.階段の奥: {sheet: A-02, how: 記載, note: "奥の 4,400 が吹き抜け"}
+  units: {sheet: A-07, how: 記載, note: 壁の芯と穴の端の寸法}
+  stairs.段数と幅: {sheet: A-02, how: 記載, note: "24段・22段・18段、片側 1,350、すき 100"}
+  stairs.踊り場: {sheet: A-04・A-05・A-06, how: 計算, note: "踏面の線の間隔 260 と段数から。1階 1,440、2階 1,700、3階から上 2,220"}
+  stairs.ロビーの階段: {sheet: A-02・A-04, how: 記載, note: "270×23=6,210"}
+  railings: {sheet: A-02・A-05・A-06, how: 記載, note: 範囲・高さ・仕切り}
+  balconies: {sheet: A-06・A-11, how: 記載, note: 厚さ 200}
+  roofs: {sheet: A-02, how: 記載, note: 屋根の寸法。範囲は通り芯、車寄せは A-04 の破線}
+  foundation: {sheet: A-02, how: 記載, note: GL+250 まで}
+  outdoor.舗装と芝: {sheet: A-15, how: 記載, note: 外構の範囲の表}
+  outdoor.植栽: {sheet: A-03, how: 記載, note: 高木・低木の位置の表}
+  outdoor.塀: {sheet: A-03, how: 記載, note: "高さ 2,600・厚さ 100。範囲は図の線"}
+  outdoor.車寄せの柱: {sheet: A-04・A-08, how: 計算, note: "400 角。中心 X=17,500・24,500、Y=-25,500。上端 GL+3,550 は南立面図の線"}
+  fixtures: {sheet: A-15, how: 記載, note: 位置・大きさ・正面は表。仕上げは表の下の注}
+  fixtures.露天の岩風呂: {sheet: A-03, how: 記載, note: 大きさ・中心・高さ・湯の面は注。bottom は GL+280 の床に合わせて FL-20}
+  furniture: {sheet: A-15, how: 記載, note: 同上}
+  light_types: {sheet: A-14, how: 記載, note: 直径・明るさ・色温度・下端の高さ}
+  lights: {sheet: A-14・A-15, how: 記載, note: 共用部は A-14 の座標の一覧、客室は A-15 の表}
+
+assumptions:
+  - {item: ロビー棟の瓦の大きさ, value: 幅 265・長さ 235, why: 図面に無い。一般的な桟瓦の寸法}
+  - {item: 階段の踏面の奥行き, value: "260（踊り場は 1,440・1,700・2,220）", why: 寸法の記載が無く、平面図の線の間隔から求めた}
+  - {item: 階段の手すり子, value: 金属の縦棒, why: A-02 はロビーの階段の手すりを両側とだけ書く。材料の記載が無い}
+  - {item: 巾木・木枠・サッシ枠の見付, value: 巾木 高さ 60・厚さ 9、木枠 25・出 10、サッシ枠 40, why: 図面に無い}
+  - {item: 屋根の鼻先（軒先の見付）の仕上げ, value: ロビー棟は杉板 こげ茶、金属屋根は屋根と同じ鋼板, why: 図面は軒天と破風だけ。鼻先の記載が無い}
+  - {item: 前面道路の東西の長さ, value: "敷地と同じ 84,000", why: 配置図に描かれた範囲}
+  - {item: 木の東西と南北, value: どちらも表の「幅」と同じ, why: 表に幅が1つだけ}
+  - {item: 吊り下げ灯 PD1・PD2 の形, value: 紙の筒。高さは直径の半分, why: A-14 は直径・明るさ・下端の高さだけ}
+  - {item: 図書室の本棚, value: 本を並べる, why: 図面は棚だけ}
+  - {item: ナイトテーブルと広縁の卓の仕上げ, value: 木 こげ茶, why: A-15 の仕上げの注に無い。ほかの家具に合わせた}
+  - {item: 設備と家具の細かい形, value: 外形と仕上げだけ図面どおり。掛け軸・花入れ・水栓・洗い場のボトルなどは道具の既定の形, why: 図面は外形の大きさだけ}
+conflicts: []

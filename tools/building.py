@@ -276,6 +276,10 @@ def validate(b, storeys=None):
             bad.append(f"{name}: 吹き抜けの位置が合わない（下の階の open と、上の階の void を同じ範囲にする）")
     bad += [f"{storeys[0]['pre']}{r['name']}: 一番下の階に void は書けない" for r in storeys[0]["rooms"] if r.get("void")]
     bad += [f"{storeys[-1]['pre']}{r['name']}: 一番上の階に open は書けない" for r in storeys[-1]["rooms"] if r.get("open")]
+    for s in storeys:
+        for o, r in ((o, r) for o in s.get("openings") or [] for r in covered(s) if not r.get("outdoor")):
+            if o["sill"] + o["height"] > r["ceiling"] + 1 and room_poly(r).intersection(opening_box(o)).area > 5e4:
+                bad.append(f"{s['pre']}{o['id']}: 上端 {o['sill'] + o['height']} が「{r['name']}」の天井 {r['ceiling']} より高い")
     tops = [exterior(s)[1] for s in storeys]
     for i, s in enumerate(storeys):
         above = tops[i + 1] if i + 1 < len(tops) else Polygon()
