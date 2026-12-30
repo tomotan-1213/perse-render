@@ -105,7 +105,8 @@ def stone(seed, mat):
 def ground(b, s, root, col):
     """敷地の芝・砂利と、敷地の外の地面。"""
     rng = random.Random(3)
-    G = s.get("ground", {})
+    G = {"soil": {"color": "#5b5a34", "rough": 0.95}, "around": {"color": "#6b7042", "rough": 0.95}, "grass": ["#4a5a26", "#8c9a4e"],
+         "gravel": ["#8c8a84", "#a9a69e", "#77756f"], **s.get("ground", {})}
     M = bpy.data.materials.new
     soil, grass, grit, out = M("添景 芝の下地"), M("添景 芝"), M("添景 砂利"), M("添景 周囲の地面")
     materials.surface(soil, {**G["soil"], "world": True}, root)
@@ -240,7 +241,10 @@ def plants(b, s, lib, col):
     for q in b.get("outdoor", []):
         if q["kind"] not in ("tree", "shrub"):
             continue
-        p = P[q["name"]]
+        p = P.get(q["name"])
+        if not p:
+            print(f"注意: scene.yaml の plants に「{q['name']}」が無いので、画像に入れない")
+            continue
         for c in q.get("centers") or [q["center"]]:
             for k in range(p.get("count", 1)):       # 何株か重ねて、葉の量を実物に近づける
                 obs = lib.get(p["model"], [p["objects"][k % len(p["objects"])]])
@@ -261,9 +265,10 @@ def neighbors(b, s, lib, col, root):
     """隣家は、この建物の外側だけを向きと色を変えて並べる。木立ちで地平線を隠す。"""
     pts = b["walls"]["exterior"]["path"]
     cx, cy = [(min(p[k] for p in pts) + max(p[k] for p in pts)) / 2000 for k in range(2)]
-    ext = [ob for ob in bpy.data.objects if ob.name in SHELL or (ob.name.startswith("建具 AW") or ob.name.startswith("建具 AD"))]
+    ext = [ob for ob in bpy.data.objects if ob.name in SHELL or ob.get("exterior")]
     for i, q in enumerate(s.get("neighbors", {}).get("houses", [])):
-        swap = {b["exterior_finish"]: q["wall"], b["roof"]["finish"]["top"]: q["roof"], b["roof"]["finish"]["fascia"]: q["roof"], "レッドシダーの羽目板": q["wall"]}
+        swap = {b["exterior_finish"]: q["wall"], **{f: q["wall"] for r in b["rooms"] if r.get("outdoor") for f in (r["finish"].get("wall"),) if f}}
+        swap |= {b["roof"]["finish"][k]: q["roof"] for k in ("top", "fascia")}
         cache = {}
         T = Matrix.Translation((q["at"][0] / 1000, q["at"][1] / 1000, -0.05)) @ Matrix.Rotation(math.radians(q["rotate"]), 4, "Z") @ Matrix.Diagonal((*q.get("scale", [1, 1, 1]), 1)) @ Matrix.Translation((-cx, -cy, 0))
         for ob in ext:

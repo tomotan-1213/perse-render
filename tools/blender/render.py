@@ -1,7 +1,7 @@
 """材質・添景・光・カメラを付けて描画する。
 
   blender --background --factory-startup --python-exit-code 3 --python tools/blender/render.py -- <案件> [--final] [--shots 名前,名前]
-      [--view '{"at":[x,y,z],"look":[x,y],"lens":24}'] [--width 1280] [--samples 200] [--denoise]
+      [--view '{"at":[x,y,z],"look":[x,y],"lens":24}'] [--width 1280] [--samples 200] [--denoise] [--cpu]
 
 --final は本番。図面との照合に合格したモデルでなければ描画しない。ノイズ除去は切る（--denoise で使え、記録に残る）。
 --view は、その場だけ視点を差し替える。位置は mm、z は床（FL）からの高さ（"from": "GL" なら地面から）。
@@ -44,10 +44,10 @@ def gate(project, d):
         return "照合のあとに寸法データが変わっている"
 
 
-def device(s):
+def device(s, cpu=False):
     """使える中で一番速い装置を選ぶ。GPU が無ければ CPU。"""
     p = bpy.context.preferences.addons["cycles"].preferences
-    for kind in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+    for kind in () if cpu else ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
         try:
             p.compute_device_type = kind
         except TypeError:
@@ -59,6 +59,7 @@ def device(s):
                 q.use = q.type == kind
             s.cycles.device = "GPU"
             return kind, got[0].name
+    p.compute_device_type = "NONE"
     s.cycles.device = "CPU"
     return "CPU", ""
 
@@ -108,6 +109,7 @@ def main():
     a.add_argument("--width", type=int)
     a.add_argument("--samples", type=int)
     a.add_argument("--denoise", action="store_true")
+    a.add_argument("--cpu", action="store_true")
     a = a.parse_args(sys.argv[sys.argv.index("--") + 1:])
     project = Path(a.project).resolve()
     d = json.loads((project / "work" / "shapes.json").read_text(encoding="utf-8"))
@@ -127,7 +129,10 @@ def main():
     bpy.ops.wm.open_mainfile(filepath=str(project / "model" / "model.blend"))
     s = bpy.context.scene
     s.render.engine = "CYCLES"
-    kind, gpu = device(s)
+    kind, gpu = device(s, a.cpu)
+    if not a.final and kind in ("CPU", "ONEAPI"):       # 遅い PC の試し描きは、小さく粗くして数分で終わらせる
+        quality.update(width=960, height=540, samples=min(quality["samples"], 96))
+        print("注意: 高速な GPU が無いので、試し描きを小さく粗くする（--width・--samples で変えられる）")
     store = ROOT / "assets"
     materials.apply(sc.get("materials", {}), store)
     made = dressing.build(b, sc, store)
@@ -157,7 +162,7 @@ def main():
         az -= b["site"].get("north", 0)
         direct, sky_lux = light.daylight(el, q.get("cloud", 0.2))
         s.world = s.world or bpy.data.worlds.new("空")
-        info = light.sky(s.world, store, q["sky"], q.get("sky_res", "8k" if a.final else "4k"), az, q.get("sky_lux") or sky_lux)
+        info = light.sky(s.world, store, q.get("sky"), q.get("sky_res", "8k" if a.final else "4k"), az, q.get("sky_lux") or sky_lux)
         if direct:
             light.sun(col, el, az, direct * q.get("sun", 1))
         light.fixtures(col, b, q.get("lights", False), q.get("dim", 1.0))
@@ -171,7 +176,10 @@ def main():
         s.render.image_settings.file_format, s.render.image_settings.color_depth = "PNG", "16" if a.final else "8"
         path = out / (n + ("_視点の確認" if a.view else "") + ".png")
         s.render.filepath = str(path)
-        bpy.ops.render.render(write_still=True)
+        try:
+            bpy.ops.render.render(write_still=True)
+        except RuntimeError as e:
+            raise SystemExit(f"描画に失敗: {e}\nGPU のメモリ不足なら、--cpu を付けるか --width を小さくする")
         if a.final:
             im = s.render.image_settings
             im.file_format, im.color_depth, im.exr_codec = "OPEN_EXR", "16", "DWAA"

@@ -49,6 +49,11 @@ def kelvin(t):
 
 def sky(world, root, name, res, azimuth, lux):
     """実際に撮った空。太陽の部分は削り、太陽は別の光で置く（二重に数えないため）。"""
+    if not name:                          # 空の写真を使わないときは、一様な空
+        world.use_nodes = True
+        bg = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
+        bg.inputs[0].default_value, bg.inputs[1].default_value = (*kelvin(7000), 1), lux / K / math.pi
+        return {"hdri": None, "sky_lux": round(lux)}
     folder = root / "hdris" / name
     src = bpy.data.images.load(str(folder / json.loads((folder / f"{res}.json").read_text())["file"]), check_existing=True)
     w, h = src.size

@@ -72,9 +72,9 @@ def get(kind, name, res):
     return name
 
 
-def main(project):
+def main(project, final=False):
     want = json.loads((Path(project) / "work" / "scene.json").read_text(encoding="utf-8")).get("assets", {})
-    todo = [(k, n, r) for k, q in want.items() for n, rs in q.items() for r in rs if not (STORE / k / n / f"{r}.json").exists()]
+    todo = [(k, n, r) for k, q in want.items() for n, rs in q.items() for r in rs if (final or k != "hdris" or r != "8k") and not (STORE / k / n / f"{r}.json").exists()]
     with ThreadPoolExecutor(4) as ex:
         for n in ex.map(lambda a: get(*a), todo):
             print("取得:", n, flush=True)
@@ -85,4 +85,4 @@ def main(project):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], "--final" in sys.argv)

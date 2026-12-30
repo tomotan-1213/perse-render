@@ -1,0 +1,19 @@
+# 例題と条件を変えた小さな建物。棟は南北、家具・外構・照明は無し。
+name: 小さな離れ
+site: {latitude: 43.0, longitude: 141.0, north: 20, boundary: [[-2000, -2000], [5640, -2000], [5640, 7460], [-2000, 7460]]}
+levels: {FL: 400}
+grid: {x: {X1: 0, X2: 3640}, y: {Y1: 0, Y2: 5460}}
+walls:
+  exterior: {path: [[0, 0], [3640, 0], [3640, 5460], [0, 5460]], outside: 90, inside: 70}
+openings:
+  - {id: W1, mark: W1, center: [1820, 0], along: x, width: 1600, height: 1200, sill: 800, kind: sliding, panels: 2, color: 白, glass: clear}
+  - {id: D1, mark: D1, center: [3640, 4000], along: y, width: 900, height: 2100, sill: 0, kind: entrance, color: 白, hinge: north, swing: east}
+rooms:
+  - {name: 一室, area: [0, 0, 3640, 5460], floor: 0, ceiling: 2300, finish: {floor: 板の床, base: 白い塗装, wall: 白い塗装, ceiling: 白い塗装}}
+roof: {kind: gable, ridge_along: y, eave_height: 3000, slope: 0.5, thickness: 180, eaves: 500, verges: 300, finish: {top: 灰色の屋根, fascia: 白い塗装, soffit: 白い塗装}}
+foundation: {top: 300, finish: コンクリート}
+exterior_finish: 白い塗装
+finishes: {板の床: 板, 白い塗装: 塗装, 灰色の屋根: 鋼板, コンクリート: コンクリート}
+views: []
+sources: {}
+assumptions: []

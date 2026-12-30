@@ -1,0 +1,11 @@
+materials:
+  板の床: {color: "#a98a64", rough: 0.5}
+  白い塗装: {color: "#e8e6e0", rough: 0.8, grain: [2, 0.3]}
+  灰色の屋根: {color: "#55585a", rough: 0.5}
+  コンクリート: {color: "#a5a39e", rough: 0.9}
+cameras:
+  外から: {at: [-3500, -6000, 1600], look: [1800, 1500], lens: 28, from: GL}
+  中から: {at: [900, 4800, 1400], look: [2000, 0], lens: 22}
+shots:
+  外: {camera: 外から, time: "2026-06-21 10:00", ev: 13.5}
+  中: {camera: 中から, time: "2026-06-21 10:00", ev: 8.5}

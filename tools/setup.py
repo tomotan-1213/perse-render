@@ -72,17 +72,22 @@ def setup_blender():
     (exe.parent / "portable").mkdir(exist_ok=True)
     out = subprocess.run([str(exe), "--background", "--version"], capture_output=True, text=True)
     if out.returncode or f"Blender {VERSION}" not in out.stdout:
-        sys.exit(f"Blender が動きません:\n{out.stdout}{out.stderr}")
+        hint = "\n足りない部品があるときは: sudo apt install libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0" if platform.system() == "Linux" else ""
+        sys.exit(f"Blender が動きません:\n{out.stdout}{out.stderr}{hint}")
     print(f"Blender {VERSION}: {exe}")
 
 
 def setup_python(dev):
-    if sys.version_info < (3, 11):
-        sys.exit(f"Python 3.11 以上が必要です（今は {platform.python_version()}）。")
+    if sys.version_info < (3, 10):
+        sys.exit(f"Python 3.10 以上が必要です（今は {platform.python_version()}）。")
     folder = ROOT / ".venv"
     python = folder / ("Scripts/python.exe" if platform.system() == "Windows" else "bin/python")
     if not python.exists():
-        venv.create(folder, with_pip=True)
+        try:
+            venv.create(folder, with_pip=True)
+        except subprocess.CalledProcessError:
+            shutil.rmtree(folder, ignore_errors=True)
+            sys.exit("Python の仮想環境を作れません。Ubuntu・Debian なら sudo apt install python3-venv を実行してから、もう一度実行してください。")
     req = "requirements-dev.txt" if dev else "requirements.txt"
     subprocess.run([str(python), "-m", "pip", "install", "-q", "--disable-pip-version-check",
                     "-r", str(ROOT / req)], check=True)
@@ -90,6 +95,8 @@ def setup_python(dev):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")      # 日本語版でない Windows でも表示で止まらないように
+    sys.stderr.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--blender-only", action="store_true")
     p.add_argument("--dev", action="store_true")

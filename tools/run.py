@@ -1,10 +1,13 @@
 """まとめて動かす入口。
 
+  python tools/run.py new    <名前>                      projects/<名前> を作る
+
   python tools/run.py model  <案件>                      寸法データ → モデル → 図面との照合、視点を決める画面
   python tools/run.py render <案件> [--shots 名前,名前]   試し描き（小さく速い）
   python tools/run.py render <案件> --final              本番（照合に合格したモデルだけ）
   python tools/run.py render <案件> --shots 内観_昼 --view '{"at":[6100,3400,1400],"look":[1500,1200],"lens":24}'
                                                         その場で視点を変えて確かめる
+  python tools/run.py render <案件> --cpu                GPU で失敗するとき
   python tools/run.py all    <案件> --preview            図面の読み取りから試し描きまで
 
 手元の PC だけで動く。config.local.toml に [remote] があるときだけ、描画を別の PC に送る（--local で止められる）。
@@ -16,7 +19,6 @@ import shlex
 import subprocess
 import sys
 import tarfile
-import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -59,14 +61,17 @@ def model(project):
 
 def remote():
     f = ROOT / "config.local.toml"
-    return tomllib.loads(f.read_text(encoding="utf-8")).get("remote") if f.exists() else None
+    if not f.exists():
+        return None
+    import tomllib                       # Python 3.11 以上。この設定を使わない人には要らない
+    return tomllib.loads(f.read_text(encoding="utf-8")).get("remote")
 
 
 def render(project, args, local=False):
     prepare(project)
     r = None if local else remote()
     if not r:
-        sh([PY, "tools/assets.py", project])
+        sh([PY, "tools/assets.py", project, *(["--final"] if "--final" in args else [])])
         return bl("render.py", project, *args)
     rel = project.relative_to(ROOT).as_posix()
     host, there = r["host"], r["dir"]
@@ -80,21 +85,37 @@ def render(project, args, local=False):
                 t.add(ROOT / p, p, filter=lambda i: None if "__pycache__" in i.name else i)
     subprocess.run(["ssh", host, f"mkdir -p {there} && tar xf - -C {there}"], input=pack.getvalue(), check=True)
     q = " ".join(shlex.quote(a) for a in args)
-    sh(["ssh", host, f"cd {there} && python3 tools/assets.py {shlex.quote(rel)} && "
+    sh(["ssh", host, f"cd {there} && python3 tools/assets.py {shlex.quote(rel)} {"--final" if "--final" in args else ""} && "
         f".blender/*/blender --background --factory-startup --python-exit-code 3 --python tools/blender/render.py -- {shlex.quote(rel)} {q} 2>&1"])
     back = subprocess.run(["ssh", host, f"cd {there} && tar cf - {shlex.quote(rel)}/renders"], stdout=subprocess.PIPE, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(back)) as t:
         t.extractall(ROOT, filter="data")
 
 
+def new(name):
+    p = ROOT / "projects" / name
+    if Path(name).name != name or p.exists():
+        raise SystemExit(f"作れない: {p}（同じ名前があるか、使えない名前）")
+    (p / "drawings").mkdir(parents=True)
+    print(f"{p}\n次は、drawings/ に図面（PDF・DXF）を入れる")
+
+
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("step", choices=["model", "render", "all"])
+    a.add_argument("step", choices=["new", "model", "render", "all"])
     a.add_argument("project")
     a.add_argument("--local", action="store_true")
     a.add_argument("--preview", action="store_true")
     a, rest = a.parse_known_args()
+    if a.step == "new":
+        return new(a.project)
     project = Path(a.project).resolve()
+    if not (project / "building.yaml").exists() and a.step != "all" or not project.is_dir():
+        raise SystemExit(f"{project} に building.yaml が無い。案件のフォルダを指定する")
+    if not PY.exists():
+        raise SystemExit("準備がまだ。先に python tools/setup.py を実行する")
     if a.step == "all":
         sh([PY, "tools/drawing.py", project])
     if a.step in ("model", "all"):

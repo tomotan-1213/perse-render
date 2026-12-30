@@ -53,7 +53,8 @@ def wanted(s):
         if r.get("tex"):
             add("textures", r["tex"], r.get("res", "2k"))
     for q in (s.get("shots") or {}).values():
-        add("hdris", q["sky"], "4k"), add("hdris", q["sky"], "8k")
+        if q.get("sky"):
+            add("hdris", q["sky"], "4k"), add("hdris", q["sky"], "8k")       # 8k は本番だけ
     n = s.get("neighbors") or {}
     for q in [*(s.get("props") or []), *(s.get("plants") or {}).values(), *((n.get("trees") or {}).get("kinds") or [])]:
         if q.get("model"):

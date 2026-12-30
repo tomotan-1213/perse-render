@@ -154,7 +154,7 @@ def openings(d, col):
         if ext is not None:
             din, dout = -e["inside"], e["outside"]
         else:
-            t = next(w["thickness"] for w in b["walls"]["interior"] if on_wall(o, w)) / 2
+            t = next(w["thickness"] for w in b["walls"].get("interior", []) if on_wall(o, w)) / 2
             din, dout = -t, t
         W, H, z = o["width"], o["height"], fl + o["sill"]
         m = Mesh(o["id"])
@@ -163,7 +163,7 @@ def openings(d, col):
             window(m, F, o, W, H, z, din, dout, cw, cp, det.get("window_frame", 40))
         else:
             door(m, F, o, W, H, z, din, dout, cw, cp)
-        m.build(f"建具 {o['id']}", col, tag="opening", bevel=0)
+        m.build(f"建具 {o['id']}", col, tag="opening", bevel=0)["exterior"] = int(ext is not None)
 
 
 def on_wall(o, w):

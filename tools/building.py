@@ -67,6 +67,8 @@ def validate(b):
     for a, c in zip(path, path[1:] + path[:1]):
         if a[0] != c[0] and a[1] != c[1]:
             bad.append(f"斜めの外壁は未対応: {a}→{c}（extra.py で作る）")
+    if b["roof"].get("kind") != "gable":
+        bad.append(f"屋根の kind「{b['roof'].get('kind')}」は未対応（gable だけ。ほかの形は extra.py で作る）")
     lines = [LineString([a, c]) for a, c in zip(path, path[1:] + path[:1])]
     lines += [LineString([w["from"], w["to"]]) for w in b["walls"].get("interior", [])]
     names, boxes = set(), []

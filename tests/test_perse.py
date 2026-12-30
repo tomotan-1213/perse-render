@@ -93,3 +93,28 @@ def test_sun_position():
     assert abs(el - 55.3) < 0.7 and abs(az - 180) < 1.5
     el, az = m.sun_position(35, 137, m.parse("2026-06-21 09:00"))
     assert 48 < el < 52 and 88 < az < 100
+
+
+@pytest.fixture(scope="module")
+def small(tmp_path_factory):
+    p = tmp_path_factory.mktemp("small")
+    shutil.copy(ROOT / "tests" / "small.yaml", p / "building.yaml")
+    shutil.copy(ROOT / "tests" / "small-scene.yaml", p / "scene.yaml")
+    run.prepare(p)
+    r = blender("model.py", p)
+    assert r.returncode == 0, r.stdout[-2000:]
+    return p
+
+
+def test_other_building_renders_offline_on_cpu(small):
+    """例題に無い組み合わせ（棟が南北、設備も外構も無し）を、素材の取得と GPU なしで描く。"""
+    assert blender("viewer.py", small).returncode == 0
+    r = blender("render.py", small, "--cpu", "--width", "160", "--samples", "4")
+    assert r.returncode == 0, (r.stdout + r.stderr)[-2000:]
+    assert len(list((small / "renders" / "試し描き").glob("*.png"))) == 2
+
+
+def test_check_without_any_comparison_is_not_a_pass(small):
+    r = step([run.PY, "tools/check.py", small])
+    f = small / "work" / "check.json"
+    assert r.returncode != 0 and (not f.exists() or not json.loads(f.read_text(encoding="utf-8"))["ok"])
