@@ -118,3 +118,10 @@ def test_check_without_any_comparison_is_not_a_pass(small):
     r = step([run.PY, "tools/check.py", small])
     f = small / "work" / "check.json"
     assert r.returncode != 0 and (not f.exists() or not json.loads(f.read_text(encoding="utf-8"))["ok"])
+
+
+def test_viewer_defines_every_function_it_calls():
+    """画面のスクリプトが、無い関数を呼んでいないこと（ブラウザなしで分かる範囲）"""
+    js = (ROOT / "tools/viewer.html").read_text(encoding="utf-8").split("<script>")[1]
+    for name in ("start", "go", "sync", "show", "draw", "size", "loop"):
+        assert js.count(f"function {name}(") == 1, name

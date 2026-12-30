@@ -76,7 +76,8 @@ function draw(){const f=2*s.lens/36,A=cv.width/cv.height,n=.03,F=400,ca=Math.cos
  const R=[sa,-ca,0],B=[-ca,-sa,0],dot=v=>-(v[0]*X+v[1]*Y+v[2]*Z),sh=2*(s.h-.5),a=(F+n)/(n-F),b=2*F*n/(n-F);
  const V=[[...R,dot(R)],[0,0,1,-Z],[...B,dot(B)]],M=[];
  for(let c=0;c<4;c++)M.push(f*V[0][c],f*A*V[1][c]-sh*V[2][c],a*V[2][c]+(c===3?b:0),-V[2][c]);
- gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.81,.88,.93,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.m,false,M);gl.uniform3f(U.e,X,Y,Z);gl.uniform1f(U.st,I.step);for(const q of I.groups)for(const h of q.lift){gl.uniform1f(U.up,h);gl.drawArrays(gl.TRIANGLES,q.from,q.count)}cv.style.width=w+"px";cv.style.height=w*9/16+"px";cv.width=w*r;cv.height=w*9/16*r;need=true}
+ gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.81,.88,.93,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.m,false,M);gl.uniform3f(U.e,X,Y,Z);gl.uniform1f(U.st,I.step);for(const q of I.groups)for(const h of q.lift){gl.uniform1f(U.up,h);gl.drawArrays(gl.TRIANGLES,q.from,q.count)}}
+function size(){const p=$("stage").getBoundingClientRect(),w=Math.min(p.width,p.height*16/9),r=devicePixelRatio||1;cv.style.width=w+"px";cv.style.height=w*9/16+"px";cv.width=w*r;cv.height=w*9/16*r;need=true}
 const keys={};let t0=0;
 function loop(t=0){const dt=Math.min(.05,(t-t0)/1e3);t0=t;const k=c=>keys[c]?1:0,f=k("w")+k("arrowup")-k("s")-k("arrowdown"),d=k("d")+k("arrowright")-k("a")-k("arrowleft");
  if(f||d){const v=(base?1600:4000)*dt;s.x+=(Math.cos(s.a)*f+Math.sin(s.a)*d)*v;s.y+=(Math.sin(s.a)*f-Math.cos(s.a)*d)*v;show()}
