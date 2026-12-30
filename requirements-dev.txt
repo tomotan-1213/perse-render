@@ -1,3 +1,4 @@
+# ASCII only: pip on Japanese Windows reads this file as cp932
 -r requirements.txt
 pytest>=8
-reportlab>=4  # デモ図面の PDF を作るときだけ使う
+reportlab>=4  # only for generating the demo drawing PDFs
