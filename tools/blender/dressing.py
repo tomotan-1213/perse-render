@@ -7,10 +7,13 @@ import math
 import random
 import re
 
+import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector, noise
+from mathutils.bvhtree import BVHTree
 
 import interior
+import life
 import materials
 from geom import Mesh, collection
 
@@ -202,58 +205,134 @@ def settle(obs, at, rot, scale, z, flat=False):
         ob.matrix_basis = Matrix.Translation((at[0], at[1], z - lo.z)) @ ob.matrix_basis
 
 
-def floor_under(x, y, z):
-    """真下にある面の高さ。物が浮いたり沈んだりしないように、置く高さは数字で書かず必ず測る。"""
-    bpy.context.view_layer.update()
-    ok, p, *_ = bpy.context.scene.ray_cast(bpy.context.evaluated_depsgraph_get(), (x, y, z), (0, 0, -1))
-    if not ok:
+class Below:
+    """真下にある面の高さを測る。
+
+    Blender の scene.ray_cast は、物を1つ置くたびに建物全体の形を計算し直すので、
+    大きな建物では何分もかかる。真下にある物だけを、丸みを付ける前の形で調べる。
+    """
+    def __init__(self):
+        self.seen, self.rows, self.trees = set(), [], {}
+
+    def refresh(self):
+        for ob in bpy.context.scene.objects:
+            if ob.type == "MESH" and ob.name not in self.seen and ob.data.polygons:
+                self.seen.add(ob.name)
+                ob_m = ob.matrix_basis
+                P = [ob_m @ Vector(c) for c in ob.bound_box]
+                self.rows.append((ob, *(f(p[k] for p in P) for k in (0, 1) for f in (min, max)), min(p.z for p in P), ob_m.inverted()))
+
+    def near(self, x0, x1, y0, y1, z):
+        """この範囲の下にある物。"""
+        return [(ob, inv) for ob, a, b, c, d, low, inv in self.rows if a <= x1 and b >= x0 and c <= y1 and d >= y0 and low <= z and not ob.hide_viewport]
+
+    def cast(self, x, y, z, rows=None):
+        best = None
+        for ob, inv in rows if rows is not None else self.near(x, x, y, y, z):
+            tree = self.trees.get(ob.data.name)
+            if tree is None:
+                bm = bmesh.new()
+                bm.from_mesh(ob.data)
+                tree = self.trees[ob.data.name] = BVHTree.FromBMesh(bm)
+                bm.free()
+            hit, *_ = tree.ray_cast(inv @ Vector((x, y, z)), inv.to_3x3() @ Vector((0, 0, -1)))
+            if hit is not None:
+                h = (ob.matrix_basis @ hit).z
+                best = h if best is None else max(best, h)
+        return best
+
+
+def floor_under(below, x, y, z):
+    """物が浮いたり沈んだりしないように、置く高さは数字で書かず必ず測る。"""
+    h = below.cast(x, y, z)
+    if h is None:
         raise SystemExit(f"({x:.2f}, {y:.2f}) の下に、物を置く面が無い")
-    return p.z
+    return h
 
 
 def props(s, lib, b, root, col):
     made = []
     fl = {t["name"]: t["fl"] for t in b["storeys"]}
+    every, below = set(s["shots"]), Below()
+    alone = {q["name"]: set(q["shots"]) for q in s.get("props") or [] if q.get("shots")}
     for i, q in enumerate(s.get("props", [])):
-        x, y = q["at"][0] / 1000, q["at"][1] / 1000
-        if q.get("storey") and q["storey"] not in fl:
-            raise SystemExit(f"{q['name']}: 階「{q['storey']}」が無い")
-        base = fl[q["storey"]] if q.get("storey") else 0             # storey を書いたら、drop はその階の床から
-        z = floor_under(x, y, (base + q["drop"] if "drop" in q else (base or b["storeys"][0]["fl"]) + 1300) / 1000)
-        if q.get("kind") == "cushion":
-            m = Mesh(i)
-            m.cushion((0, 0, 0), q["size"], q["finish"], puff=0.75, axis="x", wrinkle=4, seed=i)
-            ob = m.build(q["name"], col)
-            ob.rotation_euler = Euler((0, math.radians(q.get("lean", -18)), math.radians(q.get("rotate", 0))))
-            ob.location = (x, y, z + q["size"][2] / 2000 * 0.93)
-            made.append(q["name"])
-            continue
-        if q.get("kind") in interior.KIND:          # 家具と同じ形の部品。row で同じ物を並べる
-            m = Mesh(i)
-            interior.KIND[q["kind"]](m, *q["size"], {"main": q["finish"], "top": q["finish"], "front": q["finish"]}, q)
-            ob = m.build(q["name"], col, bevel=interior.BEVEL.get(q["kind"], 0))
-            row = q.get("row", {"count": 1, "step": [0, 0]})
-            for k in range(row["count"]):
-                c = ob if k == 0 else ob.copy()
-                if k:
-                    col.objects.link(c)
-                c.rotation_euler = Euler((0, 0, math.radians(q.get("rotate", 0))))
-                c.location = (x + row["step"][0] * k / 1000, y + row["step"][1] * k / 1000, z - q.get("sink", 0) / 1000)
-            made.append(q["name"])
-            continue
-        if q.get("pot"):
-            R, H = q["pot"]
-            m = Mesh(i)
-            m.lathe((0, 0), [(0, 0), (R * 0.72, 0), (R * 0.76, 6), (R, H - 6), (R, H), (R - 12, H), (R - 16, H - 40)], q.get("pot_finish", "@白い樹脂"), 64)
-            m.lathe((0, 0), [(0, H - 32), (R * 0.5, H - 30), (R - 14, H - 38)], "添景 芝の下地", 48)
-            p = m.build(q["name"] + "の鉢", col)
-            p.location = (x, y, z)
-            z += (H - 40) / 1000
-        obs = lib.get(q["model"], q.get("objects") or [q["model"]], q.get("res", "2k"))
-        for ob in obs:
-            col.objects.link(ob)
-        settle(obs, (x, y), q.get("rotate", 0), q.get("scale", 1), z, q.get("flat", False))
+        before = set(col.objects)
+        for ob in before:                       # 別の場面だけの物の上には載せない
+            off = "prop" in ob and not alone.get(ob["prop"], every) & alone.get(q["name"], every)
+            if ob.hide_viewport != off:         # 同じ値でも書くと、場面全体の計算がやり直しになる
+                ob.hide_viewport = off
+        for at in q.get("ats", [q.get("at")]):  # ats は同じ物を何か所も置くとき。[x, y, 階, 向き] まで書ける
+            prop(i, {**q, "at": at, **({"storey": at[2]} if len(at) > 2 else {}), **({"rotate": at[3]} if len(at) > 3 else {})}, fl, lib, b, col, below, root)
+        for ob in set(col.objects) - before:
+            ob["prop"] = q["name"]              # 場面ごとに見せるかを、描くときに名前で選ぶ
         made.append(q["name"])
+    for ob in col.objects:
+        if ob.hide_viewport:
+            ob.hide_viewport = False
+    return made
+
+
+def prop(i, q, fl, lib, b, col, below, root):
+    below.refresh()
+    x, y = q["at"][0] / 1000, q["at"][1] / 1000
+    if q.get("storey") and q["storey"] not in fl:
+        raise SystemExit(f"{q['name']}: 階「{q['storey']}」が無い")
+    base = fl[q["storey"]] if q.get("storey") else 0             # storey を書いたら、drop はその階の床から
+    z = floor_under(below, x, y, (base + q["drop"] if "drop" in q else (base or b["storeys"][0]["fl"]) + 1300) / 1000)
+    if q.get("kind") == "cushion":
+        m = Mesh(i)
+        m.cushion((0, 0, 0), q["size"], q["finish"], puff=0.75, axis="x", wrinkle=4, seed=i)
+        ob = m.build(q["name"], col)
+        ob.rotation_euler = Euler((0, math.radians(q.get("lean", -18)), math.radians(q.get("rotate", 0))))
+        ob.location = (x, y, z + q["size"][2] / 2000 * 0.93)
+        return
+    if q.get("kind") == "cloth":                # 上から落として、下の物に掛ける
+        m = Mesh(i)
+        A, B, up = q["size"]
+        m.grid(life.tumble(q), max(24, round(A / 14)), max(24, round(B / 14)), q["finish"], size=(A / 1000, B / 1000))
+        ob = m.build(q["name"], col)
+        ob.rotation_euler = Euler((0, 0, math.radians(q.get("rotate", 0))))
+        ob.location = (x, y, z + up / 1000)
+        life.drop(ob, q.get("frames", 60), q.get("thick", 4), below, root)
+        return
+    if q.get("kind") in interior.KIND:          # 家具と同じ形の部品。row で同じ物を並べる
+        m = Mesh(i)
+        interior.KIND[q["kind"]](m, *q["size"], {"main": q["finish"], "top": q["finish"], "front": q["finish"]}, q)
+        ob = m.build(q["name"], col, bevel=interior.BEVEL.get(q["kind"], 0))
+        row = q.get("row", {"count": 1, "step": [0, 0]})
+        for k in range(row["count"]):
+            c = ob if k == 0 else ob.copy()
+            if k:
+                col.objects.link(c)
+            c.rotation_euler = Euler((0, 0, math.radians(q.get("rotate", 0))))
+            c.location = (x + row["step"][0] * k / 1000, y + row["step"][1] * k / 1000, z - q.get("sink", 0) / 1000)
+        return
+    if q.get("pot"):
+        R, H = q["pot"]
+        m = Mesh(i)
+        m.lathe((0, 0), [(0, 0), (R * 0.72, 0), (R * 0.76, 6), (R, H - 6), (R, H), (R - 12, H), (R - 16, H - 40)], q.get("pot_finish", "@白い樹脂"), 64)
+        m.lathe((0, 0), [(0, H - 32), (R * 0.5, H - 30), (R - 14, H - 38)], "添景 芝の下地", 48)
+        p = m.build(q["name"] + "の鉢", col)
+        p.location = (x, y, z)
+        z += (H - 40) / 1000
+    obs = lib.get(q["model"], q.get("objects") or [q["model"]], q.get("res", "2k"))
+    for ob in obs:
+        col.objects.link(ob)
+    settle(obs, (x, y), q.get("rotate", 0), q.get("scale", 1), z, q.get("flat", False))
+
+
+def moved(s):
+    """人が動かした家具（引いたままの椅子など）。描くときだけ動かし、照合に使うモデルは変えない。"""
+    made = []
+    for name, q in (s.get("moved") or {}).items():
+        ob = bpy.data.objects.get(name)
+        if ob is None:
+            raise SystemExit(f"moved: 家具「{name}」が無い")
+        lo, hi = bounds([ob])
+        c = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, 0))
+        T = Matrix.Translation(c + Vector((q["by"][0] / 1000, q["by"][1] / 1000, 0))) @ Matrix.Rotation(math.radians(q.get("rotate", 0)), 4, "Z") @ Matrix.Translation(-c)
+        ob.matrix_basis = T @ ob.matrix_basis
+        made.append(f"動かした家具: {name}")
     return made
 
 
@@ -375,6 +454,7 @@ def build(b, s, root):
     col = collection("添景")
     lib = Library(root, s.get("leaves", {}))
     made = ground(b, s, root, col)
+    made += moved(s)
     made += props(s, lib, b, root, col)
     made += plants(b, s, lib, col)
     made += neighbors(b, s, lib, col, root)

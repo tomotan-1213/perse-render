@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import bpy
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 import interior  # noqa: E402
@@ -25,14 +26,17 @@ def measure():
     for ob in bpy.data.objects:
         if ob.type != "MESH" or not ob.get("tag"):
             continue
-        co = [ob.matrix_world @ v.co for v in ob.data.vertices]
-        axes = [sorted({round(c[k] * 1000, 2) for c in co}) for k in range(3)]
+        co, M = np.empty(len(ob.data.vertices) * 3, np.float32), np.array(ob.matrix_world)
+        ob.data.vertices.foreach_get("co", co)
+        co = np.round((co.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]) * 1000, 2)
+        axes = [np.unique(co[:, k]).tolist() for k in range(3)]
         faces = []
         if ob["tag"] in ("wall", "roof"):          # 図面の線と比べるための、面の輪郭
+            at = co.tolist()
             for p in ob.data.polygons:
                 if ob.data.materials[p.material_index].name.endswith("#目地"):
                     continue
-                faces.append([[round(co[i][k] * 1000, 2) for k in range(3)] for i in p.vertices])
+                faces.append([at[i] for i in p.vertices])
         curved = ob["tag"] in ("light",) or max(map(len, axes)) > 400
         out[ob.name] = {"tag": ob["tag"], "min": [a[0] for a in axes], "max": [a[-1] for a in axes],
                         "axes": [[a[0], a[-1]] for a in axes] if curved else axes, "faces": faces, "storey": ob.get("storey")}

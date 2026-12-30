@@ -59,6 +59,7 @@ LDKの北西から: {at: [780, 4650, 1350], look: [2750, 1000], lens: 22, horizo
 
 | 項目 | 意味 |
 |---|---|
+| story | その場面にいる人と、今いない理由。記録の「状況」に残る（[life.md](life.md)） |
 | camera | cameras の名前 |
 | time | 建設地の日時 `"2026-11-03 10:40"`。太陽の位置を緯度・経度から計算する |
 | sky | Poly Haven の空（HDRI）の名前。地面の写らない `puresky` の付く物を使う。省くと一様な空 |
@@ -83,6 +84,8 @@ LDKの北西から: {at: [780, 4650, 1350], look: [2750, 1000], lens: 22, horizo
 - `flat: true` は寝かせる（本）、`pot: [半径, 高さ]` は鉢に入れる、`kind: cushion` は `size`・`finish`・`lean` でクッションを作る。
 - `storey: 5F` を書くと、`drop` はその階の床からの高さになる。
 - `kind` には家具と同じ形も使える（`rock` 自然石、`stool` 風呂の腰掛け、`bucket` 桶、`paint` 白線など）。`size: [左右, 奥行, 高さ]`、`finish`、並べるなら `row: {count: 8, step: [1000, 0]}`、地面に埋めるなら `sink`。
+- 布・カーテン・かばん・開いた雑誌など、人の気配を作る形は [life.md](life.md)。`shots: [客室]` でその場面だけに、`ats: [[x, y], …]` で何か所にも置ける。
+- `moved: {椅子 南東: {by: [70, -190], rotate: 17}}` は、人が引いた椅子など。描くときだけ動かす。
 
 ## plants・leaves・ground・neighbors: 庭と周辺
 

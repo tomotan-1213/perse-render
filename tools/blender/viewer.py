@@ -70,7 +70,7 @@ P = np.round(P * 1000 / step).astype("<i2")
 for g, n in zip(groups, [*groups[1:], {"from": len(P)}]):
     g["count"] = n["from"] - g["from"]
     g["lift"] = [0] + [(fl[k] - fl[g["storey"]]) / 1000 for k, t in twins.items() if t and t == g["storey"]]
-data = base64.b64encode(gzip.compress(P.tobytes() + C.tobytes(), 9)).decode()
+data = base64.b64encode(gzip.compress(P.tobytes() + C.tobytes(), 5)).decode()
 info = {"name": b.get("name", project.name), "storeys": list(fl.items()), "groups": groups, "step": step / 1000, "count": len(P), "cameras": sc.get("cameras", {})}
 html = (Path(__file__).parents[1] / "viewer.html").read_text(encoding="utf-8").replace("__INFO__", json.dumps(info, ensure_ascii=False).replace("<", "\\u003c")).replace("__DATA__", data)
 out = project / "model" / "視点を決める.html"

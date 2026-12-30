@@ -2,8 +2,11 @@
 
 各関数は、中心の底を原点とし、正面を +y に向けて描く。A=左右、B=奥行、H=高さ（mm）。
 """
+import json
 import math
+from collections import Counter
 
+import life
 import ryokan
 from geom import Mesh, boards, collection
 from shapely_free import room_at
@@ -290,29 +293,44 @@ def fridge(m, A, B, H, f, q):
 
 KIND = {"island": island, "counter": counter, "ih": ih, "hood": hood, "shelf": shelf, "wall_tile": wall_tile, "vanity": vanity, "washer_pan": washer_pan,
         "bathtub": bathtub, "toilet": toilet, "tv_board": tv_board, "tv": tv, "low_table": table, "dining_table": table, "desk": table, "chair": chair,
-        "sofa": sofa, "rug": rug, "bed": bed, "fridge": fridge, **ryokan.KIND}
-BEVEL = {"island": 1.2, "counter": 1.2, "hood": 1.5, "shelf": 1.5, "tv_board": 1.0, "tv": 1.0, "low_table": 2.5, "dining_table": 3, "desk": 2, "chair": 0, "bathtub": 6, "toilet": 6, "vanity": 1.5, "fridge": 4, **ryokan.BEVEL}
+        "sofa": sofa, "rug": rug, "bed": bed, "fridge": fridge, **ryokan.KIND, **life.KIND}
+BEVEL = {"island": 1.2, "counter": 1.2, "hood": 1.5, "shelf": 1.5, "tv_board": 1.0, "tv": 1.0, "low_table": 2.5, "dining_table": 3, "desk": 2, "chair": 0, "bathtub": 6, "toilet": 6, "vanity": 1.5, "fridge": 4, **ryokan.BEVEL, **life.BEVEL}
 
 
-def place(m, q, z):
+def place(ob, q, z):
     """正面が +y の形を、facing の向きに回して置く。"""
     fx, fy = SIDE[q.get("facing", "north")]
-    cx, cy = q["center"]
-    m.v = [(cx + x * fy + y * fx, cy - x * fx + y * fy, z + h) for x, y, h in m.v]
+    ob.rotation_euler = (0, 0, math.atan2(-fx, fy))
+    ob.location = (q["center"][0] / 1000, q["center"][1] / 1000, z / 1000)
+
+
+MADE = {}          # 作った形。客室ごとに同じベッドや椅子を作り直さず、頂点を共有した写しを置く
+PLACE = ("name", "center", "facing", "room", "bottom", "note")
 
 
 def build(d, scene):
     b = d["building"]
     fl = b["levels"]["FL"]
     floor = {r["name"]: r["floor"] for r in b["rooms"]}
-    for key, name in (("fixtures", "設備"), ("furniture", "家具")):
+    nth = Counter()
+    for tag, name in (("fixtures", "設備"), ("furniture", "家具")):
         col = collection(name)
-        for q in b.get(key) or []:
+        for q in b.get(tag) or []:
             w, dp, h = q["size"]
             if q.get("facing") in ("east", "west"):
                 w, dp = dp, w
             fin = q.get("finish") or {}
             fin = {**{k: next(iter(fin.values()), "@下地") for k in ("main", "top", "front")}, **fin}
+            z = fl + floor.get(q.get("room"), 0) + q.get("bottom", 0)
+            key = json.dumps([w, dp, h, fin, {k: v for k, v in q.items() if k not in PLACE}], sort_keys=True, ensure_ascii=False)
+            nth[key, q.get("room")] += 1                 # 同じ部屋に並ぶ物は、木目が同じにならないように別に作る
+            key = (key, nth[key, q.get("room")])
+            if key in MADE:
+                ob = MADE[key].copy()
+                ob.name, ob["tag"] = d["pre"] + q["name"], tag
+                col.objects.link(ob)
+                place(ob, q, z)
+                continue
             m = Mesh(q["name"])
             fn = KIND.get(q["kind"])
             if fn is None:
@@ -322,8 +340,8 @@ def build(d, scene):
                 fn(m, w, dp, h, fin, q, scene["patterns"])
             else:
                 fn(m, w, dp, h, fin, q)
-            place(m, q, fl + floor.get(q.get("room"), 0) + q.get("bottom", 0))
-            m.build(d["pre"] + q["name"], col, tag=key, bevel=BEVEL.get(q["kind"], 0))
+            MADE[key] = m.build(d["pre"] + q["name"], col, tag=tag, bevel=BEVEL.get(q["kind"], 0))
+            place(MADE[key], q, z)
 
 
 def lights(d):

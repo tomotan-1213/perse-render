@@ -13,6 +13,7 @@
 手元の PC だけで動く。config.local.toml に [remote] があるときだけ、描画を別の PC に送る（--local で止められる）。
 """
 import argparse
+import hashlib
 import io
 import os
 import shlex
@@ -77,7 +78,9 @@ def render(project, args, local=False):
     host, there = r["host"], r["dir"]
     if subprocess.run(["ssh", "-o", "ConnectTimeout=8", host, "true"]).returncode:
         raise SystemExit(f"描画用の PC（{host}）につながらない。電源を確かめるか、--local を付けて手元で描く")
-    send = ["tools/assets.py", "tools/blender", f"{rel}/model/model.blend", f"{rel}/work/shapes.json", f"{rel}/work/scene.json", f"{rel}/work/check.json"]
+    blend = f"{rel}/model/model.blend"
+    same = subprocess.run(["ssh", host, f"mkdir -p {there}/{shlex.quote(rel)}/renders && touch {there}/.start && sha256sum < {there}/{shlex.quote(blend)}"], capture_output=True, text=True).stdout.split()[:1] == [hashlib.sha256((ROOT / blend).read_bytes()).hexdigest()]
+    send = ["tools/assets.py", "tools/blender", *([] if same else [blend]), f"{rel}/work/shapes.json", f"{rel}/work/scene.json", f"{rel}/work/check.json"]
     pack = io.BytesIO()
     with tarfile.open(fileobj=pack, mode="w") as t:
         for p in send:
@@ -88,7 +91,7 @@ def render(project, args, local=False):
     final = "--final" if "--final" in args else ""
     sh(["ssh", host, f"cd {there} && python3 tools/assets.py {shlex.quote(rel)} {final} && "
         f".blender/*/blender --background --factory-startup --python-exit-code 3 --python tools/blender/render.py -- {shlex.quote(rel)} {q} 2>&1"])
-    back = subprocess.run(["ssh", host, f"cd {there} && tar cf - {shlex.quote(rel)}/renders"], stdout=subprocess.PIPE, check=True).stdout
+    back = subprocess.run(["ssh", host, f"cd {there} && find {shlex.quote(rel)}/renders -type f -newer .start -print0 | tar cf - --null -T -"], stdout=subprocess.PIPE, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(back)) as t:
         t.extractall(ROOT, filter="data")
 

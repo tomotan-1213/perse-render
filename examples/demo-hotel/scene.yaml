@@ -70,6 +70,26 @@ materials:
   檜: {color: "#cda981", tex: oak_veneer_01, res: 4k, mono: 0.5, contrast: 0.6, rough: 0.6, var: 0.05, bevel: 1.5}
   "@オークの脚": {color: "#4b3729", tex: black_walnut_veneer_02, mono: 0.6, rough: 0.5, bevel: 1.2}
   アスファルト: {color: "#575653", tex: asphalt_04, res: 4k, world: true, mono: 0.9, contrast: 0.5, rough: 0.92, relief: 3, mottle: 0.05, mottle_scale: 0.2}
+  # 泊まっている人の跡
+  客室のカーテン: {color: "#cfc6b4", rough: 0.95, grain: [1.2, 0.5], sheen: 0.25}
+  湯のみ 粉引: {color: "#ddd6c8", rough: 0.35, coat: 0.3, mottle: 0.05, mottle_scale: 30}
+  まんじゅう: {color: "#8a5f3c", rough: 0.6}
+  浴衣: {color: "#dfe0e0", rough: 0.95, sheen: 0.2}
+  手ぬぐい: {color: "#e3e2dc", rough: 0.95, grain: [1.2, 0.4], sheen: 0.2}
+  上着 灰緑: {color: "#6d7668", rough: 0.95, grain: [1.4, 0.5], sheen: 0.3}
+  上着 からし: {color: "#a98545", tex: poly_wool_herringbone, size: 0.4, mono: 0.85, rough: 0.98, sheen: 0.35, relief: 1.5}
+  帆布: {color: "#c9bfa9", rough: 0.95, grain: [1.0, 0.6], sheen: 0.2}
+  紙袋: {color: "#b79a74", rough: 0.8}
+  スリッパ こげ茶: {color: "#4a3a30", rough: 0.8, sheen: 0.2}
+  かばん 紺: {color: "#2c3a4e", rough: 0.42, grain: [0.8, 0.15]}
+  かばん 赤茶: {color: "#7a3f33", rough: 0.42, grain: [0.8, 0.15]}
+  かばん 銀: {color: "#9b9d9f", rough: 0.32, metal: 0.6}
+  台車の床: {color: "#5a2f2c", rough: 0.98, grain: [2, 0.8], sheen: 0.3}
+  車 白: {color: "#e6e6e3", rough: 0.25, coat: 1.0}
+  車 銀: {color: "#9a9d9f", rough: 0.28, metal: 0.7, coat: 1.0}
+  車 黒: {color: "#17181a", rough: 0.2, coat: 1.0}
+  車 紺: {color: "#24344c", rough: 0.22, metal: 0.4, coat: 1.0}
+  車 灰: {color: "#55595c", rough: 0.25, metal: 0.5, coat: 1.0}
 
 ground:
   soil: {color: "#5b5a34", tex: grass_ground, rough: 0.95, relief: 0}
@@ -85,13 +105,13 @@ cameras:
   露天風呂の南から: {storey: 1F, at: [58700, -6700, 1500], look: [55900, 1000], lens: 19, horizon: 0.5}
 
 shots:
-  外観_昼: {camera: 道路の南西から, time: "2026-11-03 10:40", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, white: 5400, look: "AgX - Medium High Contrast"}
-  外観_全景: {camera: 南西の上空から, time: "2026-11-03 10:40", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, white: 5400, look: "AgX - Medium High Contrast"}
-  外観_夕方: {camera: 道路の南西から, time: "2026-11-03 17:12", sky: qwantani_dusk_2_puresky, sky_lux: 90, lights: true, ev: 5.2, white: 4600, tint: 0, look: "AgX - Medium High Contrast"}
-  客室: {camera: 客室の北西から広縁側, time: "2026-11-03 14:20", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: ["5F 03 *"], ev: 8.0, white: 4500}
-  ロビー: {camera: ロビーの南から, time: "2026-11-03 15:20", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: [1F, 2F], ev: 9.5, white: 5100}
-  大浴場: {camera: 大浴場の北西から, time: "2026-11-03 15:00", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: ["1F 大浴場*"], ev: 7.5, white: 4900}
-  露天風呂: {camera: 露天風呂の南から, time: "2026-11-03 17:08", sky: qwantani_dusk_2_puresky, sky_lux: 45, lights: true, ev: 3.3, white: 4300, tint: 4}
+  外観_昼: {story: "客が着き始める前の午前。連泊の客の車が止まり、部屋ごとにカーテンの開け方が違う", camera: 道路の南西から, time: "2026-11-03 10:40", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, white: 5400, look: "AgX - Medium High Contrast"}
+  外観_全景: {story: "客が着き始める前の午前。連泊の客の車が止まり、部屋ごとにカーテンの開け方が違う", camera: 南西の上空から, time: "2026-11-03 10:40", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, white: 5400, look: "AgX - Medium High Contrast"}
+  外観_夕方: {story: "客が着きそろった夕方。部屋と食事処に明かりがともる", camera: 道路の南西から, time: "2026-11-03 17:12", sky: qwantani_dusk_2_puresky, sky_lux: 90, lights: true, ev: 5.2, white: 4600, tint: 0, look: "AgX - Medium High Contrast"}
+  客室: {story: "着いてお茶を一口飲み、景色を眺めたあと、浴衣に着替えて大浴場へ出た二人の部屋", camera: 客室の北西から広縁側, time: "2026-11-03 14:20", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: ["5F 03 *"], ev: 8.0, white: 4500}
+  ロビー: {story: "到着の多い時間。受付の途中の客は宿帳を書きかけて車へ戻り、待っている家族は売店を見に立った", camera: ロビーの南から, time: "2026-11-03 15:20", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: [1F, 2F], ev: 9.5, white: 5100}
+  大浴場: {story: "湯の始まり。先に入った客が、手桶と手ぬぐいを縁に置いて露天風呂へ移った", camera: 大浴場の北西から, time: "2026-11-03 15:00", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: ["1F 大浴場*"], ev: 7.5, white: 4900}
+  露天風呂: {story: "日の入りの頃。湯上がりの客が、盆を縁に残して内湯へ戻った", camera: 露天風呂の南から, time: "2026-11-03 17:08", sky: qwantani_dusk_2_puresky, sky_lux: 45, lights: true, ev: 3.3, white: 4300, tint: 4}
 
 # 添景（工事に含まれない物）。storey を書くと、drop はその階の床からの高さ
 props:
@@ -105,13 +125,76 @@ props:
   - {name: 露天の岩4, kind: rock, at: [60600, -4500], size: [700, 600, 420], finish: 自然石, seed: 17, sink: 60, rotate: 15}
   - {name: 露天の桶, kind: bucket, at: [59900, -1500], drop: 1500, size: [240, 240, 130], finish: 檜}
   - {name: 座卓の急須, model: tea_set_01, objects: [tea_set_01_teapot_01, tea_set_01_teapot_01_lid], storey: 5F, at: [19150, 3620], rotate: 60}
-  - {name: 座卓の湯のみ1, model: tea_set_01, objects: [tea_set_01_cup_small_01], storey: 5F, at: [18720, 3420], rotate: 200}
-  - {name: 座卓の湯のみ2, model: tea_set_01, objects: [tea_set_01_cup_small_01], storey: 5F, at: [19280, 3300], rotate: 40}
   - {name: 受付の花器, model: ceramic_vase_02, storey: 1F, at: [25600, -14700], drop: 1500, scale: 1.1}
   - {name: 受付の枝, model: searsia_lucida, objects: [searsia_lucida_g_LOD0], storey: 1F, at: [25600, -14700], drop: 2300, rotate: 50}
   - {name: 卓の本, model: decorative_book_set_01, objects: [catalogue_hardcover_01_cover44], storey: 1F, at: [18600, -14250], flat: true, rotate: 100}
   - {name: 卓の花器, model: ceramic_vase_04, storey: 1F, at: [19050, -10050], scale: 0.8}
   - {name: 観葉植物, model: pachira_aquatica_01, objects: [pachira_aquatica_01_bark_d, pachira_aquatica_01_leaves_d], storey: 1F, at: [16900, -16900], pot: [230, 420], scale: 1.3, rotate: 130}
+  # 泊まっている人の跡。どの場面も、人がたまたま画面の外にいる
+  - {name: 客室のカーテン 全部開けた部屋, kind: curtain, size: [3000, 190, 2300], finish: 客室のカーテン, open: [0.85, 0.85], seed: 2, drop: 1500, shots: [外観_昼, 外観_全景, 外観_夕方],
+     ats: [[12200, 215, 3F], [15800, 215, 3F], [22900, 215, 3F], [1800, 215, 4F], [8900, 215, 4F], [15800, 215, 4F], [22900, 215, 4F], [29800, 215, 4F], [40200, 215, 4F], [1800, 215, 5F], [12200, 215, 5F], [26200, 215, 5F], [33100, 215, 5F], [36900, 215, 5F], [1800, 215, 6F], [8900, 215, 6F], [12200, 215, 6F], [36900, 215, 6F], [12200, 215, 7F], [15800, 215, 7F], [26200, 215, 7F], [29800, 215, 7F], [33100, 215, 7F]]}
+  - {name: 客室のカーテン 片方だけ寄せた部屋, kind: curtain, size: [3000, 190, 2300], finish: 客室のカーテン, open: [0.75, 0.35], seed: 3, drop: 1500, shots: [外観_昼, 外観_全景, 外観_夕方],
+     ats: [[1800, 215, 3F], [19100, 215, 3F], [33100, 215, 3F], [36900, 215, 3F], [5100, 215, 4F], [33100, 215, 4F], [8900, 215, 5F], [29800, 215, 5F], [40200, 215, 5F], [19100, 215, 6F], [22900, 215, 6F], [26200, 215, 6F], [29800, 215, 6F], [33100, 215, 6F], [36900, 215, 7F]]}
+  - {name: 客室のカーテン 半分閉めた部屋, kind: curtain, size: [3000, 190, 2300], finish: 客室のカーテン, open: [0.1, 0.55], seed: 4, drop: 1500, shots: [外観_昼, 外観_全景, 外観_夕方],
+     ats: [[5100, 215, 3F], [8900, 215, 3F], [26200, 215, 3F], [29800, 215, 3F], [40200, 215, 3F], [26200, 215, 4F], [5100, 215, 6F], [15800, 215, 6F], [40200, 215, 6F], [8900, 215, 7F], [19100, 215, 7F], [22900, 215, 7F], [40200, 215, 7F]]}
+  - {name: 客室のカーテン 閉めた部屋, kind: curtain, size: [3000, 190, 2300], finish: 客室のカーテン, open: [0.02, 0.02], seed: 5, drop: 1500, shots: [外観_昼, 外観_全景, 外観_夕方],
+     ats: [[12200, 215, 4F], [19100, 215, 4F], [36900, 215, 4F], [5100, 215, 5F], [15800, 215, 5F], [22900, 215, 5F], [1800, 215, 7F], [5100, 215, 7F]]}
+  - {name: 駐車中の車 白, kind: car, size: [4250, 1700, 1500], finish: 車 白, drop: 3500, shots: [外観_昼, 外観_全景, 外観_夕方, ロビー], ats: [[63716, -32284, 1F, 92], [63794, -16993, 1F, -89]]}
+  - {name: 駐車中の車 銀, kind: car, size: [4250, 1700, 1500], finish: 車 銀, drop: 3500, shots: [外観_昼, 外観_全景, 外観_夕方, ロビー], ats: [[41323, -16879, 1F, 88], [56213, -17077, 1F, -90]]}
+  - {name: 駐車中の車 黒, kind: car, size: [4250, 1700, 1500], finish: 車 黒, drop: 3500, shots: [外観_昼, 外観_全景, 外観_夕方, ロビー], ats: [[46169, -32529, 1F, 90]]}
+  - {name: 駐車中の車 紺, kind: car, size: [4250, 1700, 1500], finish: 車 紺, drop: 3500, shots: [外観_昼, 外観_全景, 外観_夕方, ロビー], ats: [[58831, -32325, 1F, 90]]}
+  - {name: 駐車中の車 灰, kind: car, size: [4250, 1700, 1500], finish: 車 灰, drop: 3500, shots: [外観_昼, 外観_全景, 外観_夕方, ロビー], ats: [[41202, -32513, 1F, 92], [43747, -32659, 1F, 89], [48788, -17171, 1F, 88]]}
+  - {name: 駐車中のワゴン車 白, kind: car, body: van, size: [4700, 1720, 1850], finish: 車 白, drop: 3500, shots: [外観_昼, 外観_全景, 外観_夕方, ロビー], ats: [[61300, -17138, 1F, -91], [53723, -16934, 1F, 88]]}
+  - {name: 駐車中のワゴン車 銀, kind: car, body: van, size: [4700, 1720, 1850], finish: 車 銀, drop: 3500, shots: [外観_昼, 外観_全景, 外観_夕方, ロビー], ats: [[56338, -32260, 1F, 91], [58727, -16900, 1F, 91]]}
+  - {name: 玄関先の荷物の台車, kind: cart, storey: 1F, at: [18500, -22600], drop: 2500, size: [1100, 620, 1800], finish: 台車の床, rotate: 15, shots: [外観_昼, 外観_全景, 外観_夕方]}
+  - {name: 玄関先の旅行かばん, kind: suitcase, ats: [[18350, -22650, 1F, 100], [18700, -22540, 1F, 20]], drop: 900, size: [430, 260, 640], finish: かばん 紺, shots: [外観_昼, 外観_全景, 外観_夕方]}
+  # 客室
+  - {name: 客室のカーテン, kind: curtain, storey: 5F, at: [19100, 215], size: [3000, 190, 2300], finish: 客室のカーテン, open: [0.84, 0.8], seed: 7, shots: [客室]}
+  - {name: 飲みかけの湯のみ, kind: mug, ats: [[18660, 3560], [19330, 3330]], storey: 5F, drop: 900, size: [74, 74, 82], finish: 湯のみ 粉引, handle: false, fill: 0.55, drink: "@緑茶", shots: [客室]}
+  - {name: 菓子の皿, kind: plate, at: [18960, 3330], storey: 5F, drop: 900, size: [190, 190, 16], finish: 湯のみ 粉引, shots: [客室]}
+  - {name: 残した菓子, kind: sweets, at: [18985, 3345], storey: 5F, drop: 900, size: [54, 54, 34], finish: まんじゅう, shots: [客室]}
+  - {name: 開いた観光案内, kind: pages, at: [18830, 3790], storey: 5F, drop: 900, size: [400, 270, 7], finish: "@刷り2", rotate: 168, seed: 5, shots: [客室]}
+  - {name: スマートフォン, kind: phone, at: [18560, 3260], storey: 5F, drop: 900, size: [73, 150, 8], finish: "@黒", rotate: 28, shots: [客室]}
+  - {name: 眼鏡, model: round_spectacles, at: [19200, 3740], storey: 5F, drop: 900, rotate: 200, shots: [客室]}
+  - {name: 旅行かばん, kind: suitcase, at: [20760, 4080], storey: 5F, size: [450, 270, 680], finish: かばん 紺, rotate: 86, shots: [客室]}
+  - {name: 手提げ, kind: bag, at: [20740, 3520], storey: 5F, size: [400, 170, 540], finish: 帆布, rotate: 97, seed: 5, shots: [客室]}
+  - {name: 乱れ箱, kind: tray, at: [20640, 2850], storey: 5F, size: [360, 520, 90], finish: 木 こげ茶, shots: [客室]}
+  - {name: 残りの浴衣, kind: folded, at: [20640, 2850], storey: 5F, size: [270, 400, 55], finish: 浴衣, count: 1, shots: [客室]}
+  - {name: 脱いだ上着, kind: cloth, at: [20140, 3480], storey: 5F, drop: 900, size: [560, 980, 160], finish: 上着 灰緑, rotate: 82, gather: 0.12, seed: 8, thick: 4, shots: [客室]}
+  - {name: 広縁の椅子に掛けた手ぬぐい, kind: cloth, at: [19760, 640], storey: 5F, drop: 1100, size: [330, 800, 120], finish: 手ぬぐい, rotate: 4, gather: 0.12, seed: 3, thick: 3, shots: [客室]}
+  - {name: 広縁の双眼鏡, model: binoculars, objects: [binoculars_right, binoculars_left, binoculars_column], at: [19180, 900], storey: 5F, drop: 900, rotate: 30, shots: [客室]}
+  - {name: 広縁の湯のみ, kind: mug, at: [19370, 1040], storey: 5F, drop: 900, size: [74, 74, 82], finish: 湯のみ 粉引, handle: false, fill: 0.3, drink: "@緑茶", shots: [客室]}
+  - {name: 脱いだスリッパ, kind: slippers, at: [18750, 1560], storey: 5F, drop: 900, size: [240, 270, 70], finish: スリッパ こげ茶, rotate: 175, seed: 4, shots: [客室]}
+  # ロビー
+  - {name: 受付のベル, kind: bell, at: [25330, -14150], storey: 1F, drop: 1500, size: [88, 88, 62], finish: "@真ちゅう", shots: [ロビー]}
+  - {name: 書きかけの宿帳, kind: sheet, at: [25340, -13620], storey: 1F, drop: 1500, size: [297, 210, 3], finish: "@紙", rotate: 84, count: 2, seed: 4, shots: [ロビー]}
+  - {name: 受付の案内の冊子, kind: rack, at: [25420, -12700], storey: 1F, drop: 1500, size: [480, 130, 190], finish: 木 こげ茶, rotate: 90, shots: [ロビー]}
+  - {name: 受付の端末, kind: monitor, ats: [[25860, -13500], [25860, -11300]], storey: 1F, drop: 1500, size: [540, 200, 420], finish: "@黒", rotate: -90, shots: [ロビー]}
+  - {name: 受付前の旅行かばん 大, kind: suitcase, at: [24760, -13500], storey: 1F, size: [470, 280, 1020], handle: true, finish: かばん 紺, rotate: 82, shots: [ロビー]}
+  - {name: 受付前の旅行かばん 小, kind: suitcase, at: [24560, -12880], storey: 1F, size: [390, 240, 560], finish: かばん 赤茶, rotate: 64, shots: [ロビー]}
+  - {name: 荷物の台車, kind: cart, at: [23300, -8600], storey: 1F, drop: 2500, size: [1100, 620, 1800], finish: 台車の床, rotate: 68, shots: [ロビー]}
+  - {name: 台車の旅行かばん, kind: suitcase, ats: [[23230, -8830, 1F, 160], [23360, -8400, 1F, 150]], drop: 900, size: [430, 260, 620], finish: かばん 銀, shots: [ロビー]}
+  - {name: ソファに置いた上着, kind: cloth, at: [19700, -13120], storey: 1F, drop: 1500, size: [700, 1050, 260], finish: 上着 からし, rotate: 86, gather: 0.35, seed: 5, thick: 5, shots: [ロビー]}
+  - {name: 土産の紙袋, kind: bag, at: [20260, -13250], storey: 1F, size: [340, 160, 470], finish: 紙袋, rotate: 20, seed: 8, shots: [ロビー]}
+  - {name: ソファの手提げ, kind: bag, at: [18280, -13060], storey: 1F, drop: 1500, size: [360, 150, 460], finish: 帆布, rotate: 8, seed: 2, shots: [ロビー]}
+  - {name: 卓の飲み物, kind: mug, ats: [[18960, -14480], [19180, -14130], [18500, -9900], [19150, -10180]], storey: 1F, drop: 900, size: [84, 84, 78], finish: 湯のみ 粉引, rotate: 200, fill: 0.5, shots: [ロビー]}
+  - {name: 読みかけの観光案内, kind: pages, ats: [[18930, -14230, 1F, 172], [18750, -9900, 1F, 8]], drop: 900, size: [420, 290, 8], finish: "@刷り0", seed: 9, shots: [ロビー]}
+  - {name: ソファのクッション, kind: cushion, ats: [[18200, -11250, 1F], [19500, -8850, 1F]], drop: 1500, size: [140, 420, 420], finish: 上着 からし, lean: 18, rotate: 100, shots: [ロビー]}
+  # 大浴場
+  - {name: 縁に置いた手桶, kind: bucket, at: [54350, 3760], storey: 1F, drop: 1500, size: [240, 240, 130], finish: 檜, shots: [大浴場]}
+  - {name: 縁の手ぬぐい, kind: cloth, at: [55100, 3860], storey: 1F, drop: 1500, size: [340, 860, 90], finish: 手ぬぐい, rotate: 10, gather: 0.12, seed: 3, thick: 3, shots: [大浴場]}
+  - {name: たたんだ手ぬぐい, kind: folded, at: [54700, 3790], storey: 1F, drop: 1500, size: [210, 120, 32], finish: 手ぬぐい, shots: [大浴場]}
+  - {name: 使ったままの腰掛け, kind: stool, at: [55400, 5650], storey: 1F, size: [360, 240, 300], finish: 檜, rotate: 28, shots: [大浴場, 露天風呂]}
+  - {name: 使ったままの手桶, kind: bucket, at: [54880, 5480], storey: 1F, size: [240, 240, 130], finish: 檜, shots: [大浴場, 露天風呂]}
+  - {name: あふれた湯, kind: puddle, ats: [[54500, 4650, 1F, 5], [56600, 4900, 1F, 170], [55500, 5700, 1F, 60]], drop: 250, size: [2900, 1300, 1.2], finish: "@ガラス", seed: 3, shots: [大浴場]}
+  # 露天風呂
+  - {name: 縁に残した盆, kind: tray, at: [59620, -2850], drop: 1500, size: [330, 240, 24], finish: 木 こげ茶, rotate: 78, shots: [露天風呂]}
+  - {name: 盆の徳利, kind: flask, at: [59630, -2770], drop: 1500, size: [76, 76, 150], finish: 湯のみ 粉引, shots: [露天風呂]}
+  - {name: 盆の杯, kind: mug, ats: [[59590, -2900], [59680, -2930]], drop: 1500, size: [56, 56, 36], finish: 湯のみ 粉引, handle: false, fill: 0.6, drink: "@湯", shots: [露天風呂]}
+  - {name: 桶に掛けた手ぬぐい, kind: cloth, at: [59900, -1500], drop: 1500, size: [330, 620, 90], finish: 手ぬぐい, rotate: 30, gather: 0.2, seed: 6, thick: 3, shots: [露天風呂]}
+  - {name: 腰掛けに置いた湯上がりの布, kind: stool, at: [60150, 250], drop: 1500, size: [420, 300, 380], finish: 檜, rotate: 6, shots: [露天風呂]}
+  - {name: 重ねた湯上がりの布, kind: folded, at: [60150, 250], drop: 1500, size: [330, 240, 120], finish: 白い布, count: 3, shots: [露天風呂]}
+  - {name: 戸口の草履, kind: slippers, ats: [[60850, 200, null, 182], [61250, 260, null, 170]], drop: 1500, size: [240, 270, 62], finish: スリッパ こげ茶, seed: 9, shots: [露天風呂]}
 
 leaves:
   searsia_lucida: [0.02, 1.0, 1.3]

@@ -29,6 +29,10 @@ BASE = {
     "@鳥の子": {"color": "#ece7da", "rough": 0.9}, "@障子紙の白": {"color": "#efeadd", "rough": 0.95}, "@軸の裂地": {"color": "#7a7460", "rough": 0.9, "grain": [1.2, 0.2]}, "@焼き物": {"color": "#5b4a3c", "rough": 0.45, "mottle": 0.1, "mottle_scale": 14},
     "@本0": {"color": "#6b2f2a", "rough": 0.7}, "@本1": {"color": "#d8d0bd", "rough": 0.8}, "@本2": {"color": "#2f4250", "rough": 0.7}, "@本3": {"color": "#8a7a55", "rough": 0.75},
     "@ボトル0": {"color": "#e8e4da", "rough": 0.35}, "@ボトル1": {"color": "#5a4636", "rough": 0.35},
+    "@紙": {"color": "#eeebe2", "rough": 0.7}, "@刷り0": {"color": "#8d9a86", "rough": 0.5, "mottle": 0.35, "mottle_scale": 30}, "@刷り1": {"color": "#a98a6c", "rough": 0.5, "mottle": 0.35, "mottle_scale": 24},
+    "@刷り2": {"color": "#6f8794", "rough": 0.5, "mottle": 0.35, "mottle_scale": 36}, "@刷り文字": {"color": "#a9a69f", "rough": 0.7}, "@革": {"color": "#6b4a32", "rough": 0.55, "grain": [1.2, 0.2]},
+    "@コーヒー": {"color": "#24130a", "rough": 0.06}, "@緑茶": {"color": "#8f9440", "rough": 0.06}, "@真ちゅう": {"color": "#b08d4c", "rough": 0.25, "metal": 1},
+    "@車の窓": {"color": "#0c0f11", "rough": 0.05, "coat": 1.0}, "@タイヤ": {"color": "#1b1b1b", "rough": 0.85}, "@車の前照灯": {"color": "#d9dee0", "rough": 0.08, "coat": 1.0}, "@車の尾灯": {"color": "#7d1412", "rough": 0.12, "coat": 1.0},
     "@ペンダントの外側": {"color": "#23241f", "rough": 0.4, "metal": 0.2}, "@ペンダントの内側": {"color": "#efeee9", "rough": 0.6},
 }
 
@@ -257,7 +261,7 @@ def apply(recipes, root):
     """今あるすべての仕上げに材質を付ける。決め方が無い仕上げがあれば、名前を並べて止まる。"""
     table = {**BASE, **recipes}
     lack = []
-    for name in recipes:                    # 添景だけに使う仕上げも、先に作っておく
+    for name in table:                      # 添景だけに使う仕上げも、先に作っておく
         if name not in bpy.data.materials:
             bpy.data.materials.new(name).use_fake_user = True
     for mat in list(bpy.data.materials):

@@ -52,6 +52,23 @@ materials:
   冷蔵庫の色: {color: "#e6e5e2", rough: 0.35}
   クッション 生成り: {color: "#d9d2c4", tex: poly_wool_herringbone, size: 0.35, mono: 0.7, rough: 0.95, sheen: 0.3, relief: 1.0}
   クッション 緑: {color: "#5f6a5a", tex: poly_wool_herringbone, size: 0.35, mono: 0.8, rough: 0.95, sheen: 0.3, relief: 1.0}
+  # 暮らしの跡
+  麻のカーテン: {color: "#dcd5c7", rough: 0.95, grain: [1.2, 0.5], sheen: 0.25}
+  毛布 からし: {color: "#b08a4a", tex: poly_wool_herringbone, size: 0.5, mono: 0.85, rough: 0.98, sheen: 0.4, relief: 2}
+  帆布: {color: "#c9bfa9", rough: 0.95, grain: [1.0, 0.6], sheen: 0.2}
+  ふきん: {color: "#7e95a3", rough: 0.95, grain: [1.4, 0.5], sheen: 0.2}
+  器 生成り: {color: "#e4ddd0", rough: 0.3, coat: 0.4, mottle: 0.03, mottle_scale: 30}
+  器 青磁: {color: "#8fa39c", rough: 0.22, coat: 0.5, mottle: 0.05, mottle_scale: 30}
+  みそ汁: {color: "#9a6b3c", rough: 0.12}
+  積み木 木地: {color: "#cfae84", rough: 0.55}
+  積み木 赤: {color: "#a8483b", rough: 0.5}
+  積み木 青: {color: "#4b7390", rough: 0.5}
+  積み木 黄: {color: "#d0a23f", rough: 0.5}
+  スリッパ 灰: {color: "#77787a", rough: 0.95, grain: [1.6, 0.5], sheen: 0.3}
+  庭履き: {color: "#4a4f45", rough: 0.6}
+  洗濯物 白: {color: "#eceae5", rough: 0.95, sheen: 0.2}
+  洗濯物 水色: {color: "#9bb4c1", rough: 0.95, sheen: 0.2}
+  洗濯物 紺: {color: "#33405a", rough: 0.95, sheen: 0.2}
 
 ground:
   soil: {color: "#5b5a34", tex: grass_ground, rough: 0.95, relief: 0}
@@ -70,10 +87,14 @@ cameras:
 
 # 1枚ずつの画像。time は建設地の時刻、ev は露出（大きいほど暗い）、white は白の基準の色温度。
 shots:
-  内観_昼: {camera: LDKの北西から庭側, time: "2026-11-03 10:40", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: false, ev: 9.0, white: 5700}
-  内観_夜: {camera: LDKの南西からキッチン側, time: "2026-11-03 17:25", sky: qwantani_dusk_2_puresky, sky_lux: 12, samples_scale: 3, lights: [LDK, 廊下], ev: 5.2, white: 2800, tint: -16}
-  外観_昼: {camera: 道路の南西から, time: "2026-11-03 10:20", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, white: 5400, look: "AgX - Medium High Contrast"}
-  外観_夕方: {camera: 道路の正面から, time: "2026-11-03 17:15", sky: qwantani_dusk_2_puresky, sky_lux: 90, lights: true, ev: 5.5, white: 4700, tint: 4, look: "AgX - Medium High Contrast"}
+  # 子どものいる家族の、休日の朝。朝食のあと、親は雑誌を置いて台所の奥へ、子は積み木をそのままにして庭へ出た
+  内観_昼: {story: "子どものいる家族の、休日の朝。朝食のあと、親は雑誌を置いて台所の奥へ、子は積み木をそのままにして庭へ出た", camera: LDKの北西から庭側, time: "2026-11-03 10:40", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: false, ev: 9.0, white: 5700}
+  # 夕食の支度の途中。皿を並べ、鍋を火にかけたまま、家族を呼びに行った
+  内観_夜: {story: "夕食の支度の途中。皿を並べ、鍋を火にかけたまま、家族を呼びに行った", camera: LDKの南西からキッチン側, time: "2026-11-03 17:25", sky: qwantani_dusk_2_puresky, sky_lux: 12, samples_scale: 3, lights: [LDK, 廊下], ev: 5.2, white: 2800, tint: -16}
+  # 休日の朝。洗濯物を干し終え、庭の水やりの途中で家の裏へ回った
+  外観_昼: {story: "休日の朝。洗濯物を干し終え、庭の水やりの途中で家の裏へ回った", camera: 道路の南西から, time: "2026-11-03 10:20", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, white: 5400, look: "AgX - Medium High Contrast"}
+  # 夕食の時間。家族は家の中にいる
+  外観_夕方: {story: "夕食の時間。家族は家の中にいる", camera: 道路の正面から, time: "2026-11-03 17:15", sky: qwantani_dusk_2_puresky, sky_lux: 90, lights: true, ev: 5.5, white: 4700, tint: 4, look: "AgX - Medium High Contrast"}
 
 # 添景（工事に含まれない物）。高さは書かない。drop（地面からの高さ）から真下へ下ろし、当たった面に置く。
 props:
@@ -82,20 +103,50 @@ props:
   - {name: テレビ台の本2, model: decorative_book_set_01, objects: [book_hardcover_01_cover41], at: [275, 1080], flat: true, rotate: 97}
   - {name: テーブルの本1, model: decorative_book_set_01, objects: [catalogue_hardcover_01_cover44], at: [1700, 1500], flat: true, rotate: 100}
   - {name: テーブルの本2, model: decorative_book_set_01, objects: [book_softcover_01_cover25], at: [1690, 1500], flat: true, rotate: 78}
-  - {name: 湯のみ, model: tea_set_01, objects: [tea_set_01_cup_small_01], at: [1760, 1960], rotate: 200}
   - {name: 食卓の花器, model: ceramic_vase_02, at: [4900, 1500], rotate: 10, scale: 0.8}
   - {name: 食卓の枝, model: searsia_lucida, objects: [searsia_lucida_g_LOD0], at: [4900, 1500], drop: 2000, scale: 0.75, rotate: 50}
   - {name: キッチンの鉢, model: ceramic_vase_01, at: [4830, 3780], rotate: 0, scale: 0.8}
   - {name: まな板, model: wooden_cutting_board, at: [3950, 5180], rotate: 5}
   - {name: 急須, model: tea_set_01, objects: [tea_set_01_teapot_01, tea_set_01_teapot_01_lid], at: [3150, 5180], rotate: 60}
+  # 暮らしの跡。住んでいる人が、たまたま席を外している
+  - {name: カーテン, kind: curtain, at: [2730, 175], size: [3900, 190, 2330], finish: 麻のカーテン, open: [0.78, 0.86]}
+  - {name: ソファの毛布, kind: cloth, at: [2820, 2720], size: [640, 1200, 420], finish: 毛布 からし, rotate: 12, gather: 0.3, seed: 4, thick: 6}
+  - {name: 読みかけの雑誌, kind: pages, at: [1640, 1930], drop: 1500, size: [420, 285, 9], finish: "@刷り1", rotate: 74, seed: 2, shots: [内観_昼]}
+  - {name: 飲みかけのコーヒー, kind: mug, at: [1840, 1660], drop: 1500, size: [84, 84, 92], finish: 器 生成り, rotate: 215, fill: 0.6}
+  - {name: 眼鏡, model: round_spectacles, at: [1560, 1660], rotate: 60, shots: [内観_昼]}
+  - {name: スマートフォン, kind: phone, at: [1840, 2110], drop: 1500, size: [73, 150, 8], finish: "@黒", rotate: 24}
+  - {name: リモコン, kind: remote, at: [2620, 1500], drop: 1500, size: [46, 190, 19], finish: "@黒", rotate: 70}
+  - {name: 積み木, kind: blocks, at: [1060, 1330], drop: 1200, size: [620, 800, 135], finish: 積み木 木地, colors: [積み木 木地, 積み木 赤, 積み木 木地, 積み木 青, 積み木 黄], seed: 5}
+  - {name: 脱いだスリッパ, kind: slippers, at: [3330, 480], drop: 1200, size: [240, 270, 70], finish: スリッパ 灰, rotate: 165, seed: 2, shots: [内観_昼]}
+  - {name: 布のかばん, kind: bag, at: [2700, 3060], drop: 1200, size: [380, 150, 560], finish: 帆布, rotate: 14, seed: 3}
+  - {name: 朝食の皿, kind: plate, ats: [[4500, 1740], [5260, 1250]], drop: 1700, size: [210, 210, 18], finish: 器 生成り, shots: [内観_昼, 外観_昼]}
+  - {name: 食べかけのパン, model: croissant, at: [4480, 1750], rotate: 40, shots: [内観_昼, 外観_昼]}
+  - {name: 朝食のカップ, kind: mug, ats: [[4720, 1790], [5040, 1230]], drop: 1700, size: [82, 82, 88], finish: 器 青磁, rotate: 130, fill: 0.3, shots: [内観_昼, 外観_昼]}
+  - {name: 台ふきん, kind: cloth, at: [2790, 3380], size: [330, 460, 160], finish: ふきん, rotate: 8, gather: 0.15, seed: 6, thick: 3}
+  - {name: 果物の鉢, model: wooden_bowl_01, at: [3420, 3620]}
+  - {name: 鉢のレモン, model: lemon, ats: [[3400, 3600], [3450, 3650], [3420, 3625]]}
+  - {name: 台所のカップ, kind: mug, at: [3060, 3820], drop: 1700, size: [84, 84, 92], finish: 器 青磁, rotate: 30, fill: 0.7}
+  - {name: 夕食の皿, kind: plate, ats: [[4500, 1240], [5300, 1240], [4500, 1760], [5300, 1760]], drop: 1700, size: [250, 250, 20], finish: 器 生成り, shots: [内観_夜, 外観_夕方]}
+  - {name: 夕食の椀, kind: mug, ats: [[4690, 1260], [5110, 1260], [4690, 1740], [5110, 1740]], drop: 1700, size: [112, 112, 62], finish: 器 青磁, handle: false, fill: 0.7, drink: みそ汁, shots: [内観_夜, 外観_夕方]}
+  - {name: 火にかけた鍋, model: pot_enamel_01, objects: [pot_enamel_01_base, pot_enamel_01_lid], at: [4640, 5170], rotate: 25, shots: [内観_夜, 外観_夕方]}
+  - {name: 切りかけの野菜, model: yellow_onion, at: [3980, 5170], rotate: 80, shots: [内観_夜]}
+  - {name: 物干し, kind: laundry, at: [3560, -1250], drop: 1500, size: [1750, 560, 1350], finish: "@アルミ", rotate: 4, seed: 3, cloths: [[340, 620, 洗濯物 白], [340, 640, 洗濯物 水色], [430, 520, 洗濯物 白], [260, 380, 洗濯物 紺]], shots: [外観_昼]}
+  - {name: 庭履き, kind: slippers, at: [2350, -420], drop: 1200, size: [250, 280, 72], finish: 庭履き, rotate: 172, sole: true, seed: 6}
+  - {name: じょうろ, model: watering_can_metal_01, at: [1180, -3300], rotate: 200}
+  - {name: 子どものボール, model: football, objects: [football_inflated], at: [4100, -3500]}
   - {name: 棚の器1, model: ceramic_vase_02, at: [2950, 5270], drop: 2350, scale: 0.7}
   - {name: 棚の皿, model: tea_set_01, objects: [tea_set_01_plate_large_circular_03], at: [3300, 5270], drop: 2350}
   - {name: 棚の茶わん, model: tea_set_01, objects: [tea_set_01_cup_small_02], at: [3620, 5270], drop: 2350, rotate: 40}
   - {name: 棚のかご, model: wicker_basket_02, objects: [wicker_basket_02_base], at: [3860, 5270], drop: 2350, scale: 0.9}
   - {name: 観葉植物, model: pachira_aquatica_01, objects: [pachira_aquatica_01_bark_d, pachira_aquatica_01_leaves_d], at: [5960, 2880], pot: [180, 340], scale: 0.9, rotate: 130}
   - {name: クッション1, kind: cushion, at: [2840, 1080], size: [140, 420, 420], finish: クッション 生成り, lean: 20, rotate: 8, drop: 1500}
-  - {name: クッション2, kind: cushion, at: [2840, 2420], size: [140, 420, 420], finish: クッション 緑, lean: 20, rotate: -6, drop: 1500}
+  - {name: クッション2, kind: cushion, at: [2860, 2160], size: [140, 420, 420], finish: クッション 緑, lean: 20, rotate: -6, drop: 1500}
   - {name: 玄関先の鉢植え, model: potted_plant_02, objects: [potted_plant_02_pot, potted_plant_02_dirt, potted_plant_02_leaves], at: [7890, 700], drop: 1800, scale: 0.9}
+
+# 人が動かした家具。描くときだけ動かす
+moved:
+  椅子 南東: {by: [70, -190], rotate: 17}
+  椅子 北西: {by: [-60, 240], rotate: -24}
 
 leaves:                                   # 葉の色の寄せ方 [色相, 鮮やかさ, 明るさ]
   searsia_lucida: [0.02, 1.0, 1.3]

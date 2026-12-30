@@ -127,7 +127,7 @@ def main():
     lack = [n for n in names if n not in sc["shots"]]
     if lack:
         raise SystemExit(f"scene.yaml の shots に無い: {lack}。あるのは {list(sc['shots'])}")
-    quality = {**{"width": 3840, "height": 2160, "samples": 4096, "noise": 0.012}, **sc.get("final", {})} if a.final else {**{"width": 1600, "height": 900, "samples": 1024, "noise": 0.03}, **sc.get("preview", {})}
+    quality = {**{"width": 3840, "height": 2160, "samples": 4096, "noise": 0.02}, **sc.get("final", {})} if a.final else {**{"width": 1600, "height": 900, "samples": 128, "noise": 0.1}, **sc.get("preview", {})}
 
     bpy.ops.wm.open_mainfile(filepath=str(project / "model" / "model.blend"))
     s = bpy.context.scene
@@ -138,6 +138,11 @@ def main():
         print("注意: 高速な GPU が無いので、試し描きを小さく粗くする（--width・--samples で変えられる）")
     store = ROOT / "assets"
     materials.apply(sc.get("materials", {}), store)
+    stage = {q["name"]: q["shots"] for q in sc.get("props") or [] if q.get("shots")}       # その場面だけに置く物
+    wrong = sorted({n for v in stage.values() for n in v} - set(sc["shots"]))
+    if wrong:
+        raise SystemExit(f"props の shots に、scene.yaml に無い場面がある: {wrong}")
+    sc["props"] = [q for q in sc.get("props") or [] if set(q.get("shots") or names) & set(names)]
     made = dressing.build({**b, "storeys": storeys, "roofs": d["roofs"]}, sc, store)
     W = a.width or quality["width"]
     H = round(W * quality["height"] / quality["width"] / 2) * 2
@@ -151,7 +156,7 @@ def main():
     c.sampling_pattern = "TABULATED_SOBOL"        # 既定の並べ方だと、残ったノイズをノイズ除去がしわ模様に変えてしまう
     c.use_denoising = a.denoise or not a.final
     if c.use_denoising:
-        c.denoiser, c.denoising_input_passes = "OPENIMAGEDENOISE", "RGB_ALBEDO_NORMAL"
+        c.denoiser, c.denoising_input_passes, c.denoising_use_gpu = "OPENIMAGEDENOISE", "RGB_ALBEDO_NORMAL", kind != "CPU"
     s.render.use_persistent_data = True
     out = project / "renders" / ("本番" if a.final else "試し描き")
     out.mkdir(parents=True, exist_ok=True)
@@ -171,6 +176,9 @@ def main():
         for st in storeys:
             light.fixtures(col, st, q.get("lights", False), q.get("dim", 1.0))
         light.neighbors(el < 0)
+        for ob in bpy.data.objects:
+            if ob.get("prop"):
+                ob.hide_render = n not in stage.get(ob["prop"], [n])
         v = json.loads(a.view) if a.view else sc["cameras"][q["camera"]]
         camera(s, v, fl, W / H)
         expose(s, q["ev"], q.get("white", 5500), q.get("look", "AgX - Base Contrast"), q.get("tint", 10 if q.get("white", 5500) >= 5000 else 0))
@@ -191,7 +199,7 @@ def main():
         rec = {"画像": path.name, "本番": a.final, "視点": v, "日時": str(when), "太陽": {"高度": round(el, 1), "方位": round(az, 1), "照度lx": round(direct * q.get("sun", 1))}, "空": info,
                "照明": q.get("lights", False), "露出EV100": q["ev"], "白の基準K": q.get("white", 5500), "大きさ": [W, H], "計算回数の上限": c.samples, "ノイズの目標": c.adaptive_threshold,
                "ノイズ除去": c.use_denoising, "画像生成AI": False, "装置": [kind, gpu], "秒": round(time.time() - t), "Blender": bpy.app.version_string,
-               "モデル": sha(project / "model" / "model.blend"), "寸法データ": d["building_sha256"], "照合": why or "合格", "添景": made + list(q.get("note", []))}
+               "モデル": sha(project / "model" / "model.blend"), "寸法データ": d["building_sha256"], "照合": why or "合格", "状況": q.get("story", ""), "添景": [x for x in made if n in stage.get(x, [n])] + list(q.get("note", []))}
         path.with_suffix(".json").write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"描画: {path.name} {W}x{H} {rec['秒']} 秒（{kind} {gpu}）", flush=True)
 

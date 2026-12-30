@@ -37,6 +37,7 @@ class Model:
                 self.span[q["storey"]] = np.array([[[min(p[k] for p in f), max(p[k] for p in f)] for k in range(3)] for f in q["faces"]])
         self.span[None] = np.concatenate(list(self.span.values()))
         self.hole = {}
+        self.flat = {}                     # 軸に垂直な面だけを抜き出した控え
         for s in self.S:
             self.walls(s), self.holes(s)
         self.roof(), self.parts()
@@ -46,8 +47,12 @@ class Model:
 
     def planes(self, axis, at=None, storey=None):
         """axis に垂直な壁の面の位置。at={軸: 値} を通る面だけに絞れる。"""
-        k, F = AX[axis], self.span[storey]
-        ok = F[:, k, 1] - F[:, k, 0] < 0.01
+        k = AX[axis]
+        if (k, storey) not in self.flat:
+            F = self.span[storey]
+            self.flat[k, storey] = F[F[:, k, 1] - F[:, k, 0] < 0.01]
+        F = self.flat[k, storey]
+        ok = np.ones(len(F), bool)
         for a, v in (at or {}).items():
             ok &= (F[:, AX[a], 0] - 0.5 <= v) & (v <= F[:, AX[a], 1] + 0.5)
         return sorted(set(np.round(F[ok, k, 0], 2).tolist()))

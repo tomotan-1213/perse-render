@@ -366,15 +366,20 @@ def shapes(b, storeys=None):
         fl, nxt = s["fl"], (S[i + 1]["fl"] if i + 1 < n else None)
         parts, over = gables[i]
         above = outers[i + 1] if nxt else Polygon()
-        named = [(r, room_poly(r)) for r in s["rooms"]]
+        named = [(r, q, q.bounds) for r, q in ((r, room_poly(r)) for r in s["rooms"])]
         cuts = [sorted({p[k] for r in s["rooms"] for p in r["ring"]}) for k in (0, 1)]
         ext = [(e.get("finish"), Polygon(e["path"]).buffer(e["outside"] + 20, join_style="mitre")) for e in s["walls"]["exterior"]]
 
+        at_z = {}                          # 高さごとに、そこに掛かる建具の穴。数万回呼ばれるので、外形で先に落とす
+
         def finish(p, z):
-            if any(a <= z <= c and q.contains(p) for q, a, c in holes):
+            if z not in at_z:
+                at_z[z] = [(q, q.bounds) for q, a, c in holes if a <= z <= c]
+            x, y = p.x, p.y
+            if any(b[0] <= x <= b[2] and b[1] <= y <= b[3] and q.contains(p) for q, b in at_z[z]):
                 return "jamb"
-            for r, q in named:
-                if q.contains(p) and (r.get("open") or z < fl + r["ceiling"] + 60 or not nxt or above.contains(p)):
+            for r, q, b in named:
+                if b[0] <= x <= b[2] and b[1] <= y <= b[3] and q.contains(p) and (r.get("open") or z < fl + r["ceiling"] + 60 or not nxt or above.contains(p)):
                     return r["finish"]["wall"]
             if z < found["top"] and i == 0:
                 return found["finish"]
