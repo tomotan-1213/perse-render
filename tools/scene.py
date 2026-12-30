@@ -69,21 +69,27 @@ def prepare(project):
     d = json.loads((project / "work" / "shapes.json").read_text(encoding="utf-8"))
     f = project / "scene.yaml"
     s = yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else {}
-    b, sh = d["building"], d["shapes"]
     pat = s.get("patterns") or {}
     s["patterns"] = pat
     shape = lambda ps: unary_union([Polygon(p["rings"][0], p["rings"][1:]) for p in ps])
-    s["floors"], s["ceilings"] = {}, {}
-    for r, q in zip(b["rooms"], sh["rooms"]):
-        p = pat.get(r["finish"]["floor"])
-        if p:
-            s["floors"][r["name"]] = pieces(shape(q["floor"]), {**p, **({"kind": "tiles"} if p["kind"] != "planks" else {})}, r["name"])
+    s["floors"], s["ceilings"], s["ceil_pieces"] = {}, {}, {}
+    for b, r, q in ((st["building"], r, q) for st in d["storeys"] if not st["twin"] for r, q in zip(st["building"]["rooms"], st["shapes"]["rooms"])):
+        name = b["pre"] + r["name"]
+        p = pat.get(r["finish"].get("floor"))
+        if p and q["floor"]:
+            s["floors"][name] = pieces(shape(q["floor"]), {**p, **({"kind": "tiles"} if p["kind"] != "planks" else {})}, name)
+        if r.get("open"):
+            continue
         c = shape(q["net"])
-        for o in b.get("lights", []):
+        for o in b.get("lights") or []:
             t = b["light_types"][o["type"]]
             if t["kind"] == "downlight":
                 c = c.difference(Point(o["at"]).buffer(t["diameter"] / 2, 16))
-        s["ceilings"][r["name"]] = [t for g in building.polys(c) for t in building.tris(g)]
+        p = pat.get(r["finish"]["ceiling"])
+        if p and p["kind"] in ("boards", "planks", "tiles") and (p["kind"] != "boards" or box(*c.bounds).area - c.area > 5e4):
+            q = p if p["kind"] != "boards" else {"kind": "planks", "width": p["width"], "length": p.get("length", 3640), "gap": p.get("gap", 3), "along": "x"}
+            s["ceil_pieces"][name] = pieces(c, q, name + "c")          # 長方形でない天井や、格子の天井は1枚ずつに切り分ける
+        s["ceilings"][name] = [t for g in building.polys(c) for t in building.tris(g)]
     s["assets"] = wanted(s)
     (project / "work" / "scene.json").write_text(json.dumps(s, ensure_ascii=False, default=str), encoding="utf-8")
     return s

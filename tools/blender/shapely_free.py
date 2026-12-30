@@ -10,8 +10,18 @@ def inside(p, ring):
 
 
 def outward(b, o):
-    """外壁の建具なら、外がプラス側か(1)マイナス側か(-1)。間仕切りの建具なら None。"""
-    (x, y), path = o["center"], b["walls"]["exterior"]["path"]
+    """外壁の建具なら、外がプラス側か(1)マイナス側か(-1)と、その外壁。間仕切りの建具なら None。"""
+    x, y = o["center"]
     a, c = ((x, y + 5), (x, y - 5)) if o["along"] == "x" else ((x + 5, y), (x - 5, y))
-    p, q = inside(a, path), inside(c, path)
-    return None if p == q else (-1 if p else 1)
+    es = b["walls"]["exterior"]
+    p, q = [next((e for e in es if inside(t, e["path"])), None) for t in (a, c)]
+    return (None, None) if bool(p) == bool(q) else (-1 if p else 1, p or q)
+
+
+def room_at(b, p):
+    """その点が入る部屋。境目の上なら、触れている部屋。"""
+    for d in ((0, 0), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+        for r in b["rooms"]:
+            if inside((p[0] + d[0], p[1] + d[1]), r["ring"]):
+                return r
+    raise SystemExit(f"{b['pre']}{p} を含む部屋が無い")

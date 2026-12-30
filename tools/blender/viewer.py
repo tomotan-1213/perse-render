@@ -29,16 +29,20 @@ def color(name):
     return [int(int(c[i:i + 2], 16) * k) for i in (1, 3, 5)]
 
 
-pos, col = [], []
+twins = {st["name"]: st["twin"] for st in d["storeys"]}
+fl = {st["name"]: st["building"]["fl"] for st in d["storeys"]}
+pos, col, groups = [], [], []
 
 
 def add(p, c):
     pos.append(np.asarray(p, np.float32)), col.append(np.repeat(np.asarray(c, np.uint8).reshape(-1, 3), 3, 0))
 
 
-for ob in bpy.data.objects:
-    if ob.type != "MESH":
-        continue
+obs = [ob for ob in bpy.data.objects if ob.type == "MESH" and not twins.get(ob.get("storey"))]       # 同じ形の階は、1階分だけを渡して画面の側で積む
+for ob in sorted(obs, key=lambda o: str(o.get("storey"))):
+    if not groups or groups[-1]["storey"] != ob.get("storey"):
+        n = sum(len(p) for p in pos)
+        groups.append({"storey": ob.get("storey"), "from": n})
     me = ob.data
     me.calc_loop_triangles()
     n = len(me.loop_triangles)
@@ -49,7 +53,8 @@ for ob in bpy.data.objects:
     M = np.array(ob.matrix_world)
     p = (v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3])[t].reshape(-1, 3, 3)
     add(p[keep].reshape(-1, 3), np.array([color(q) for q in names], np.uint8)[m][keep])
-for q in b.get("outdoor", []):            # 描画のときに置く芝・砂利・植栽は、場所の目印だけ
+groups.append({"storey": None, "from": sum(len(p) for p in pos)})
+for q in b.get("outdoor") or []:          # 描画のときに置く芝・砂利・植栽は、場所の目印だけ
     if q["kind"] in ("lawn", "gravel"):
         x0, y0, x1, y1 = [c / 1000 for c in q["area"]]
         z = q["top"] / 1000 - 0.01
@@ -60,9 +65,13 @@ for q in b.get("outdoor", []):            # 描画のときに置く芝・砂利
             ring = [(c[0] / 1000 + R * np.cos(a), c[1] / 1000 + R * np.sin(a), H * 0.55) for a in np.linspace(0, 2 * np.pi, 13)]
             add([p for u, w in zip(ring, ring[1:]) for z in (0.05, H) for p in (u, w, (c[0] / 1000, c[1] / 1000, z))], [[92, 116, 66]] * 24)
 P, C = np.concatenate(pos), np.concatenate(col)
-P = np.clip(np.round(P * 500), -32767, 32767).astype("<i2")       # 2 mm 刻み。見て視点を決めるだけなので十分
+step = max(2.0, float(np.abs(P).max()) * 1000 / 32000)            # 頂点の刻み mm。見て視点を決めるだけなので、大きな敷地では粗くする
+P = np.round(P * 1000 / step).astype("<i2")
+for g, n in zip(groups, [*groups[1:], {"from": len(P)}]):
+    g["count"] = n["from"] - g["from"]
+    g["lift"] = [0] + [(fl[k] - fl[g["storey"]]) / 1000 for k, t in twins.items() if t and t == g["storey"]]
 data = base64.b64encode(gzip.compress(P.tobytes() + C.tobytes(), 9)).decode()
-info = {"name": b.get("name", project.name), "fl": b["levels"]["FL"], "count": len(P), "cameras": sc.get("cameras", {})}
+info = {"name": b.get("name", project.name), "storeys": list(fl.items()), "groups": groups, "step": step / 1000, "count": len(P), "cameras": sc.get("cameras", {})}
 html = (Path(__file__).parents[1] / "viewer.html").read_text(encoding="utf-8").replace("__INFO__", json.dumps(info, ensure_ascii=False).replace("<", "\\u003c")).replace("__DATA__", data)
 out = project / "model" / "視点を決める.html"
 out.write_text(html, encoding="utf-8")

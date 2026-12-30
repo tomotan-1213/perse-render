@@ -70,7 +70,9 @@ def camera(s, v, fl, aspect):
     if s.camera is None:
         s.collection.objects.link(ob)
         s.camera = ob
-    base = 0 if v.get("from") == "GL" else fl
+    if v.get("storey") and v["storey"] not in fl:
+        raise SystemExit(f"視点の storey「{v['storey']}」という階が無い。あるのは {list(fl)}")
+    base = 0 if v.get("from") == "GL" else fl[v["storey"]] if v.get("storey") else next(iter(fl.values()))
     at = Vector((v["at"][0], v["at"][1], v["at"][2] + base)) / 1000
     look = Vector((v["look"][0] / 1000, v["look"][1] / 1000, at.z))
     ob.location = at
@@ -114,7 +116,8 @@ def main():
     project = Path(a.project).resolve()
     d = json.loads((project / "work" / "shapes.json").read_text(encoding="utf-8"))
     sc = json.loads((project / "work" / "scene.json").read_text(encoding="utf-8"))
-    b, fl = d["building"], d["building"]["levels"]["FL"]
+    b, storeys = d["building"], [q["building"] for q in d["storeys"]]
+    fl = {s["name"]: s["fl"] for s in storeys}
     why = gate(project, d)
     if why and a.final:
         raise SystemExit("本番の描画を中止: " + why)
@@ -135,7 +138,7 @@ def main():
         print("注意: 高速な GPU が無いので、試し描きを小さく粗くする（--width・--samples で変えられる）")
     store = ROOT / "assets"
     materials.apply(sc.get("materials", {}), store)
-    made = dressing.build(b, sc, store)
+    made = dressing.build({**b, "storeys": storeys, "roofs": d["roofs"]}, sc, store)
     W = a.width or quality["width"]
     H = round(W * quality["height"] / quality["width"] / 2) * 2
     s.render.resolution_x, s.render.resolution_y = W, H
@@ -165,7 +168,8 @@ def main():
         info = light.sky(s.world, store, q.get("sky"), q.get("sky_res", "8k" if a.final else "4k"), az, q.get("sky_lux") or sky_lux)
         if direct:
             light.sun(col, el, az, direct * q.get("sun", 1))
-        light.fixtures(col, b, q.get("lights", False), q.get("dim", 1.0))
+        for st in storeys:
+            light.fixtures(col, st, q.get("lights", False), q.get("dim", 1.0))
         light.neighbors(el < 0)
         v = json.loads(a.view) if a.view else sc["cameras"][q["camera"]]
         camera(s, v, fl, W / H)

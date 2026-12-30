@@ -86,7 +86,7 @@ def test_partial_sums_are_checked():
 
 def test_sun_position():
     """東経137・北緯35。春分の南中は高度 55 度、方位 180 度に近い。"""
-    src = (ROOT / "tools" / "blender" / "light.py").read_text(encoding="utf-8").replace("import bpy\n", "").replace("from mathutils import Vector\n", "")
+    src = (ROOT / "tools" / "blender" / "light.py").read_text(encoding="utf-8").replace("import bpy\n", "").replace("from mathutils import Vector\n", "").replace("from shapely_free import room_at\n", "")
     m = importlib.util.module_from_spec(importlib.util.spec_from_loader("light_only", None))
     exec(src, m.__dict__)
     el, az = m.sun_position(35, 137, m.parse("2026-03-21 11:59"))

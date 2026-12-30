@@ -28,14 +28,14 @@ def measure():
         co = [ob.matrix_world @ v.co for v in ob.data.vertices]
         axes = [sorted({round(c[k] * 1000, 2) for c in co}) for k in range(3)]
         faces = []
-        if ob["tag"] in ("wall", "opening"):       # 図面の線と比べるための、面の輪郭
+        if ob["tag"] in ("wall", "roof"):          # 図面の線と比べるための、面の輪郭
             for p in ob.data.polygons:
                 if ob.data.materials[p.material_index].name.endswith("#目地"):
                     continue
                 faces.append([[round(co[i][k] * 1000, 2) for k in range(3)] for i in p.vertices])
         curved = ob["tag"] in ("light",) or max(map(len, axes)) > 400
         out[ob.name] = {"tag": ob["tag"], "min": [a[0] for a in axes], "max": [a[-1] for a in axes],
-                        "axes": [[a[0], a[-1]] for a in axes] if curved else axes, "faces": faces if ob["tag"] == "wall" else []}
+                        "axes": [[a[0], a[-1]] for a in axes] if curved else axes, "faces": faces, "storey": ob.get("storey")}
     return out
 
 
@@ -44,12 +44,30 @@ if __name__ == "__main__":
     d = json.loads((project / "work" / "shapes.json").read_text(encoding="utf-8"))
     scene = json.loads((project / "work" / "scene.json").read_text(encoding="utf-8"))
     clean()
+    made = {}
+    for i, st in enumerate(d["storeys"]):
+        st["first"] = i == 0
+        before = set(bpy.data.objects)
+        if st["twin"]:                              # 形も中身も同じ階は、頂点を共有した写しを積む
+            src = next(q for q in d["storeys"] if q["name"] == st["twin"])
+            for ob in made[st["twin"]]:
+                c = ob.copy()
+                c.name = ob.name.replace(src["pre"].strip(), st["name"], 1)
+                c.location.z += (st["building"]["fl"] - src["building"]["fl"]) / 1000
+                c["storey"] = st["name"]
+                ob.users_collection[0].objects.link(c)
+        else:
+            structure.storey(st, scene)
+            interior.build(st, scene)
+            interior.lights(st)
+            made[st["name"]] = sorted(set(bpy.data.objects) - before, key=lambda o: o.name)
+            for ob in made[st["name"]]:
+                ob["storey"] = st["name"]
     structure.build(d, scene)
-    interior.build(d, scene)
-    interior.lights(d)
+    bpy.context.view_layer.update()
     extra = project / "extra.py"
     if extra.exists():                              # 特殊な形は案件ごとの追加スクリプトで作る
-        ns = {"__name__": "extra", "building": d["building"], "shapes": d["shapes"], "scene": scene}
+        ns = {"__name__": "extra", "building": d["building"], "storeys": d["storeys"], "roofs": d["roofs"], "scene": scene}
         exec(compile(extra.read_text(encoding="utf-8"), str(extra), "exec"), ns)
     (project / "model").mkdir(exist_ok=True)
     path = project / "model" / "model.blend"

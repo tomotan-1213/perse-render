@@ -5,6 +5,7 @@
 import math
 
 from geom import Mesh, boards, collection
+from shapely_free import room_at
 from structure import SIDE
 
 
@@ -305,7 +306,7 @@ def build(d, scene):
     floor = {r["name"]: r["floor"] for r in b["rooms"]}
     for key, name in (("fixtures", "設備"), ("furniture", "家具")):
         col = collection(name)
-        for q in b.get(key, []):
+        for q in b.get(key) or []:
             w, dp, h = q["size"]
             if q.get("facing") in ("east", "west"):
                 w, dp = dp, w
@@ -321,7 +322,7 @@ def build(d, scene):
             else:
                 fn(m, w, dp, h, fin, q)
             place(m, q, fl + floor.get(q.get("room"), 0) + q.get("bottom", 0))
-            m.build(q["name"], col, tag=key, bevel=BEVEL.get(q["kind"], 0))
+            m.build(d["pre"] + q["name"], col, tag=key, bevel=BEVEL.get(q["kind"], 0))
 
 
 def lights(d):
@@ -329,10 +330,10 @@ def lights(d):
     b = d["building"]
     fl = b["levels"]["FL"]
     col = collection("照明")
-    for i, q in enumerate(b.get("lights", [])):
+    for i, q in enumerate(b.get("lights") or []):
         t = b["light_types"][q["type"]]
         x, y = q["at"]
-        r = next(r for r in b["rooms"] if r["area"][0] <= x <= r["area"][2] and r["area"][1] <= y <= r["area"][3])
+        r = room_at(b, (x, y))
         zc, R = fl + r["ceiling"], t["diameter"] / 2
         m = Mesh(i)
         if t["kind"] == "downlight":
@@ -352,4 +353,4 @@ def lights(d):
                 pf = [(18, zb + R * 1.3 + 20), (18, zb + R * 1.3), (R * 0.75, zb + R * 1.25), (R, zb + R * 0.9), (R, zb)]
                 m.lathe((x, y), pf, "@ペンダントの外側"), m.lathe((x, y), [(p - 2, z - 1) for p, z in pf[1:]][::-1], "@ペンダントの内側")
             m.lathe((x, y), [(0, zb + 18)] + [(30 * math.sin(math.pi * k / 10), zb + 48 - 30 * math.cos(math.pi * k / 10)) for k in range(1, 9)] + [(13, zb + 90)], "@電球")
-        m.build(f"照明 {q['type']} {i + 1}", col, tag="light")
+        m.build(f"照明 {d['pre']}{q['type']} {i + 1}", col, tag="light")

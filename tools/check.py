@@ -14,6 +14,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 import building
@@ -23,111 +24,128 @@ AX = {"x": 0, "y": 1, "z": 2}
 
 
 class Model:
-    """モデルの実測値から、寸法の端になりうる位置を集める。"""
+    """モデルの実測値から、寸法の端になりうる位置を集める。階のある物には階の名前を付ける。"""
 
     def __init__(self, d, measured):
-        self.b, self.o = d["building"], measured["objects"]
-        self.fl = self.b["levels"]["FL"]
-        self.err, self.f = [], {"x": [], "y": [], "z": [(0.0, "GL")]}
-        self.wall = [q["faces"] for n, q in self.o.items() if q["tag"] == "wall"][0]
-        self.walls(), self.holes(), self.roof(), self.parts()
+        self.b, self.S, self.roofs = d["building"], [q["building"] for q in d["storeys"]], d["roofs"]
+        self.o = measured["objects"]
+        self.err, self.f = [], {"x": [], "y": [], "z": [(0.0, "GL", None, False)]}
+        self.wall, self.span = {}, {}
+        for q in self.o.values():
+            if q["tag"] == "wall":
+                self.wall[q["storey"]] = q["faces"]
+                self.span[q["storey"]] = np.array([[[min(p[k] for p in f), max(p[k] for p in f)] for k in range(3)] for f in q["faces"]])
+        self.span[None] = np.concatenate(list(self.span.values()))
+        self.hole = {}
+        for s in self.S:
+            self.walls(s), self.holes(s)
+        self.roof(), self.parts()
 
-    def add(self, axis, v, label, face=False):
-        self.f[axis].append((float(v), label) if not face else (float(v), label, "face"))
+    def add(self, axis, v, label, storey=None, face=False):
+        self.f[axis].append((float(v), label, storey, face))
 
-    def planes(self, axis, at=None):
+    def planes(self, axis, at=None, storey=None):
         """axis に垂直な壁の面の位置。at={軸: 値} を通る面だけに絞れる。"""
-        k, out = AX[axis], set()
-        for f in self.wall:
-            c = [[p[i] for p in f] for i in range(3)]
-            if max(c[k]) - min(c[k]) < 0.01 and all(min(c[AX[a]]) - 0.5 <= v <= max(c[AX[a]]) + 0.5 for a, v in (at or {}).items()):
-                out.add(round(c[k][0], 2))
-        return sorted(out)
+        k, F = AX[axis], self.span[storey]
+        ok = F[:, k, 1] - F[:, k, 0] < 0.01
+        for a, v in (at or {}).items():
+            ok &= (F[:, AX[a], 0] - 0.5 <= v) & (v <= F[:, AX[a], 1] + 0.5)
+        return sorted(set(np.round(F[ok, k, 0], 2).tolist()))
 
-    def walls(self):
-        e = self.b["walls"]["exterior"]
-        path = e["path"]
-        segs = [(p, q, None) for p, q in zip(path, path[1:] + path[:1])]
-        segs += [(w["from"], w["to"], w["thickness"] / 2) for w in self.b["walls"].get("interior", [])]
-        for p, q, t in segs:
+    def walls(self, s):
+        segs = [(p, q, None, e) for e in s["walls"]["exterior"] for p, q in zip(e["path"], e["path"][1:] + e["path"][:1])]
+        segs += [(w["from"], w["to"], w["thickness"] / 2, None) for w in s["walls"].get("interior") or []]
+        have = {a: self.planes(a, storey=s["name"]) for a in "xy"}
+        for p, q, t, e in segs:
             axis = "x" if p[0] == q[0] else "y"
-            k = AX[axis]
-            c = p[k]
-            faces = self.planes(axis)
+            c = p[AX[axis]]
             if t is None:            # 左回りの芯では、外は進む向きの右側
                 out = 1 if ((q[1] > p[1]) if axis == "x" else (q[0] < p[0])) else -1
                 want = [(c + out * e["outside"], -out * e["outside"]), (c - out * e["inside"], out * e["inside"])]
             else:
                 want = [(c - t, t), (c + t, -t)]
-            got = [min(faces, key=lambda v: abs(v - w)) + back for w, back in want]
+            got = [min(have[axis], key=lambda v: abs(v - w)) + back for w, back in want]
             if max(abs(g - c) for g in got) > TOL:
-                self.err.append(f"壁の面が芯 {axis}={c} から正しい位置に無い: {got}")
-            self.add(axis, sum(got) / 2, "壁の芯")
+                self.err.append(f"{s['pre']}壁の面が芯 {axis}={c} から正しい位置に無い: {got}")
+            self.add(axis, sum(got) / 2, "壁の芯", s["name"])
         for axis in "xy":
-            for v in self.planes(axis):
-                self.add(axis, v, "壁の面", True)
+            for v in have[axis]:
+                self.add(axis, v, "壁の面", s["name"], True)
 
-    def holes(self):
-        self.hole = {}
-        for o in self.b["openings"]:
+    def holes(self, s):
+        floors = [v for v in self.o.values() if v["tag"] == "floor" and v["storey"] == s["name"]]
+        for o in s.get("openings") or []:
             a, n = ("x", "y") if o["along"] == "x" else ("y", "x")
             c = dict(zip("xy", o["center"]))
-            zm = self.fl + o["sill"] + o["height"] / 2
+            name, zm = s["pre"] + o["id"], s["fl"] + o["sill"] + o["height"] / 2
             us = self.planes(a, {n: c[n], "z": zm})
             zs = self.planes("z", {n: c[n], a: c[a]})
             lo, hi = [v for v in us if v < c[a]], [v for v in us if v > c[a]]
-            floor = max((v["max"][2] for v in self.o.values() if v["tag"] == "floor" and all(v["min"][k] - 1 <= c["xy"[k]] <= v["max"][k] + 1 for k in (0, 1))), default=0)
-            z0, z1 = max([v for v in zs if v < zm] or [floor]), min([v for v in zs if v > zm] or [1e9])
+            floor = max((v["max"][2] for v in floors if v["max"][2] < zm and all(v["min"][k] - 1 <= c["xy"[k]] <= v["max"][k] + 1 for k in (0, 1))), default=s["fl"])
+            z0, z1 = max([v for v in zs if s["fl"] + min(0, o["sill"]) - 1 <= v < zm] or [floor]), min([v for v in zs if v > zm] or [1e9])
             if not lo or not hi:
-                self.err.append(f"{o['id']}: 穴が見つからない")
+                self.err.append(f"{name}: 穴が見つからない")
                 continue
-            h = self.hole[o["id"]] = (a, max(lo), min(hi), z0, z1, c[n])
+            h = self.hole[name] = (a, max(lo), min(hi), z0, z1, c[n], s["name"])
             for v in h[1:3]:
-                self.add(a, v, f"{o['id']} の穴の端")
-            self.add("z", z0, f"{o['id']} の下端"), self.add("z", z1, f"{o['id']} の上端")
+                self.add(a, v, f"{name} の穴の端", s["name"])
+            self.add("z", z0, f"{name} の下端", s["name"]), self.add("z", z1, f"{name} の上端", s["name"])
             if abs(h[2] - h[1] - o["width"]) > TOL or abs(z1 - z0 - o["height"]) > TOL:
-                self.err.append(f"{o['id']}: 穴の大きさ {h[2] - h[1]:.0f}×{z1 - z0:.0f} が寸法データ {o['width']}×{o['height']} と違う")
+                self.err.append(f"{name}: 穴の大きさ {h[2] - h[1]:.0f}×{z1 - z0:.0f} が寸法データ {o['width']}×{o['height']} と違う")
 
     def roof(self):
-        q = self.o["屋根"]
-        k = 1 if self.b["roof"]["ridge_along"] == "x" else 0
-        ax, other = "xy"[k], "xy"[1 - k]
-        tips = (q["min"][k], q["max"][k])
-        for v in tips:
-            self.add(ax, v, "軒先")
-        for v in (q["min"][1 - k], q["max"][1 - k]):
-            self.add(other, v, "けらばの先")
-        zs = q["axes"][2]              # 軒先の下、軒先の上、棟の裏、棟
-        self.add("z", zs[-1], "棟"), self.add("z", zs[0], "軒先の下端"), self.add("z", zs[1], "軒先の上端")
-        mid = sum(tips) / 2
-        core = [v for v, n, *_ in self.f[ax] if n == "壁の芯" and tips[0] < v < tips[1]]
-        for c in (min(core), max(core)):
-            t = (c - tips[0]) / (mid - tips[0]) if c < mid else (tips[1] - c) / (tips[1] - mid)
-            self.add("z", zs[1] + (zs[-1] - zs[1]) * t, "壁の芯での屋根の高さ")
+        for n, q in self.o.items():
+            if q["tag"] == "roof":
+                for a, k in AX.items():
+                    for v in q["axes"][k]:
+                        self.add(a, v, n + (" の端" if a != "z" else " の高さ"))
+        for r in self.roofs:                 # 壁の芯の位置での、屋根の仕上げ面の高さ
+            q = self.o[("屋根 " + r["name"]).strip()]
+            for p, c in zip(r["area"], r["area"][1:] + r["area"][:1]):
+                for z in tops(q["faces"], (p[0] + c[0]) / 2, (p[1] + c[1]) / 2):
+                    self.add("z", z, f"壁の芯での屋根{r['name']}の高さ")
 
     def parts(self):
         for n, q in self.o.items():
-            t = q["tag"]
+            t, s = q["tag"], q["storey"]
             if t in ("floor", "ceiling"):
-                self.add("z", q["max" if t == "floor" else "min"][2], n)
-            elif t in ("fixtures", "furniture", "outdoor", "electrical", "light"):
+                self.add("z", q["max" if t == "floor" else "min"][2], n, s)
+            elif t in ("fixtures", "furniture", "outdoor", "electrical", "light", "railing", "balcony", "stairs"):
                 for a, k in AX.items():
                     if t in ("electrical", "light"):
-                        self.add(a, (q["min"][k] + q["max"][k]) / 2, n + " の中心")
+                        self.add(a, (q["min"][k] + q["max"][k]) / 2, n + " の中心", s)
+                    elif t == "stairs":
+                        for v in q["axes"][k]:
+                            self.add(a, v, n, s)
                     else:
-                        self.add(a, q["min"][k], n), self.add(a, q["max"][k], n)
+                        self.add(a, q["min"][k], n, s), self.add(a, q["max"][k], n, s)
         # 植栽と車は描画のときに置くので、寸法データの値を使う
-        for q in self.b.get("outdoor", []):
+        for q in self.b.get("outdoor") or []:
             if q["kind"] in ("tree", "shrub", "car"):
                 for c in q.get("centers") or [q["center"]]:
                     for a, v in zip("xy", c):
                         self.add(a, v, q["name"] + "（データの値）")
-        # 段差の線と、敷地の境界
-        for r in self.b["rooms"]:
-            for a, k in (("x", 0), ("x", 2), ("y", 1), ("y", 3)):
-                near = [v for n, q in self.o.items() if n == "床 " + r["name"] for v in q["axes"][AX[a]] if abs(v - r["area"][k]) < 0.5]
-                for v in near[:1]:
-                    self.add(a, v, "床の端 " + r["name"])
+        # 段差の線
+        for s in self.S:
+            for r in s["rooms"]:
+                q = self.o.get("床 " + s["pre"] + r["name"])
+                for a, k in (("x", 0), ("y", 1)) if q else ():
+                    for c in {p[k] for p in r["ring"]}:
+                        for v in [v for v in q["axes"][k] if abs(v - c) < 0.5][:1]:
+                            self.add(a, v, "床の端 " + s["pre"] + r["name"], s["name"])
+
+
+def tops(faces, x, y):
+    """その点の真上から見える、上向きの面の高さ。"""
+    out = []
+    for f in faces:
+        nx, ny, nz = np.cross(np.subtract(f[1], f[0]), np.subtract(f[2], f[1]))
+        if nz <= 1e-6 * (abs(nx) + abs(ny) + abs(nz)):
+            continue
+        side = [(c[0] - a[0]) * (y - a[1]) - (c[1] - a[1]) * (x - a[0]) for a, c in zip(f, f[1:] + f[:1])]
+        if min(side) >= -1:
+            out.append(f[0][2] - (nx * (x - f[0][0]) + ny * (y - f[0][1])) / nz)
+    return out
 
 
 def to_model(view, u, v):
@@ -142,6 +160,18 @@ def in_view(view, u, v):
     return not r or (r[0] - 1 <= u <= r[2] + 1 and r[1] - 1 <= v <= r[3] + 1)
 
 
+def storeys_of(view, M):
+    """この図が表す階。平面図に階が書いてなければ、比べようがない。"""
+    s = view.get("storey")
+    if s is None:
+        return [M.S[0]["name"]] if len(M.S) == 1 or view["kind"] != "plan" else []
+    return s if isinstance(s, list) else [s]
+
+
+def site(view):
+    return view["kind"] == "site" or any(n in view["sheet"] for n in ("配置", "site"))
+
+
 def check_dims(views, sheets, M):
     rows = []
     for name, sh in sheets.items():
@@ -154,23 +184,40 @@ def check_dims(views, sheets, M):
                 continue
             axis = view["u" if d["axis"] == "u" else "v"][1]
             want = [to_model(view, *e)[axis] for e in ends]
-            pool = [f for f in M.f[axis] if len(f) == 2 or view["kind"] in ("interior", "plan", "section")]
-            got = [min(pool, key=lambda f: abs(f[0] - w)) for w in want]
-            size = abs(got[1][0] - got[0][0])
-            off = max(abs(g[0] - w) for g, w in zip(got, want))
-            ok = abs(size - d["value"]) <= TOL and off <= TOL
-            rows.append({"sheet": name, "value": d["value"], "axis": axis, "model": round(size, 2), "off": round(off, 2), "from": got[0][1], "to": got[1][1], "at": [round(w) for w in want], "ok": ok,
-                         "why": "" if ok else f"図面の端 {axis}={want[0]:.0f}・{want[1]:.0f} に、モデルの部分が無い（一番近いのは {got[0][1]} {got[0][0]:.0f}、{got[1][1]} {got[1][0]:.0f}）"})
+            if site(view) or (view["kind"] != "plan" and "storey" not in view):
+                which = [None]                # 建物の全体を見る図
+            else:
+                which = storeys_of(view, M)
+            if not which:
+                rows.append({"sheet": name, "value": d["value"], "ok": False, "why": "この平面図の階が分からない（views に storey を書く）"})
+            for s in which:
+                pool = [f for f in M.f[axis] if (s is None or f[2] in (None, s)) and (not f[3] or view["kind"] in ("interior", "plan", "section"))]
+                got = [min(pool, key=lambda f: abs(f[0] - w)) for w in want]
+                size = abs(got[1][0] - got[0][0])
+                off = max(abs(g[0] - w) for g, w in zip(got, want))
+                ok = abs(size - d["value"]) <= TOL and off <= TOL
+                rows.append({"sheet": name + (f"（{s}）" if s else ""), "value": d["value"], "axis": axis, "model": round(size, 2), "off": round(off, 2), "from": got[0][1], "to": got[1][1], "at": [round(w) for w in want], "ok": ok,
+                             "why": "" if ok else f"図面の端 {axis}={want[0]:.0f}・{want[1]:.0f} に、モデルの部分が無い（一番近いのは {got[0][1]} {got[0][0]:.0f}、{got[1][1]} {got[1][0]:.0f}）"})
     return rows
 
 
+def index(lines):
+    """縦横の線を、位置で引けるようにする。"""
+    out = {}
+    for ln in lines:
+        for k in (0, 1):
+            if abs(ln[1 - k] - ln[3 - k]) <= TOL:
+                out.setdefault((k, round(ln[1 - k])), []).append(ln)
+    return out
+
+
 def cover(p, q, lines):
-    """線分 p→q のうち、図面の線に重ならない長さ。"""
+    """線分 p→q のうち、図面の線に重ならない長さ。lines は index の結果。"""
     k = 0 if abs(p[0] - q[0]) > abs(p[1] - q[1]) else 1
     lo, hi = sorted((p[k], q[k]))
     at = p[1 - k]
     spans = []
-    for ln in lines:
+    for ln in (x for d in (-1, 0, 1) for x in lines.get((k, round(at) + d), [])):
         a, c = (ln[0], ln[1]), (ln[2], ln[3])
         if abs(a[1 - k] - at) <= TOL and abs(c[1 - k] - at) <= TOL:
             s, e = sorted((a[k], c[k]))
@@ -190,16 +237,18 @@ def outlines(view, M):
         return tuple((m[s[1]] * (1 if s[0] == "+" else -1)) + o for s, o in ((view["u"], view["origin"][0]), (view["v"], view["origin"][1])))
     out = []
     if view["kind"] == "plan":
-        if not any(n in view["sheet"] for n in ("配置", "site")):
-            for f in M.wall:
+        for s in [] if site(view) else [q for q in M.S if q["name"] in storeys_of(view, M)]:
+            for f in M.wall[s["name"]]:
                 z = [p[2] for p in f]
-                if M.fl <= min(z) and max(z) <= M.fl + 2000.5 and max(z) - min(z) > 1:
+                if s["fl"] <= min(z) and max(z) <= s["fl"] + 2000.5 and max(z) - min(z) > 1:
                     c = sorted({(p[0], p[1]) for p in f})
                     if len(c) == 2 and abs(c[0][0] - c[1][0]) + abs(c[0][1] - c[1][1]) > 10:     # 目地の側面は比べない
-                        out.append(("壁", back(dict(zip("xy", c[0]))), back(dict(zip("xy", c[1])))))
+                        out.append((s["pre"] + "壁", back(dict(zip("xy", c[0]))), back(dict(zip("xy", c[1])))))
     else:
         h, n = view["u"][1], "y" if view["u"][1] == "x" else "x"
-        for i, (a, u0, u1, z0, z1, at) in M.hole.items():
+        for i, (a, u0, u1, z0, z1, at, s) in M.hole.items():
+            if view.get("storey") and s not in storeys_of(view, M):
+                continue
             if a != h or view.get("at") is None or abs(at - view["at"]) > 200:
                 continue
             pts = [back({h: u, "z": z, n: at}) for u, z in ((u0, z0), (u1, z0), (u1, z1), (u0, z1))]
@@ -214,9 +263,10 @@ def check_lines(views, sheets, M):
         sh = sheets.get(view["sheet"])
         if not sh:
             continue
+        have = index(sh["lines"])
         for label, p, q in outlines(view, M):
             n += 1
-            miss = cover(p, q, sh["lines"])
+            miss = cover(p, q, have)
             if miss > 2 * TOL:
                 m0, m1 = to_model(view, *p), to_model(view, *q)
                 bad.append(f"{view['sheet']}: {label} の線 {m0}→{m1} のうち {miss:.0f} mm が図面に無い")
@@ -224,6 +274,8 @@ def check_lines(views, sheets, M):
 
 
 def overlay(name, sh, views, M, out):
+    if not sh["lines"]:
+        return
     us = [c for ln in sh["lines"] for c in (ln[0], ln[2])]
     vs = [c for ln in sh["lines"] for c in (ln[1], ln[3])]
     k = 2600 / (max(us) - min(us))
@@ -257,8 +309,8 @@ def main(project):
     rows = check_dims(b["views"], sheets, M)
     n, bad = check_lines(b["views"], sheets, M)
     ng = [r for r in rows if not r["ok"]]
-    counts = {"建具": (len(b["openings"]), sum(q["tag"] == "opening" for q in measured["objects"].values())),
-              "照明": (len(b.get("lights", [])), sum(q["tag"] == "light" for q in measured["objects"].values()))}
+    counts = {"建具": (sum(len(s.get("openings") or []) for s in M.S), sum(q["tag"] == "opening" for q in measured["objects"].values())),
+              "照明": (sum(len(s.get("lights") or []) for s in M.S), sum(q["tag"] == "light" for q in measured["objects"].values()))}
     wrong = [f"{k}: 寸法データ {a}、モデル {c}" for k, (a, c) in counts.items() if a != c]
     ok = bool(rows) and not (ng or bad or M.err or wrong)
     for name, sh in sheets.items():

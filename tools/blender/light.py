@@ -3,12 +3,15 @@
 Blender の光は W で表すので、視感度 179 lm/W で割って渡す。
 """
 import datetime as dt
+import fnmatch
 import json
 import math
 
 import bpy
 import numpy as np
 from mathutils import Vector
+
+from shapely_free import room_at
 
 K = 179.0
 
@@ -122,17 +125,23 @@ def glow(ob, name, lumen, t, seen=None):
             s.material = m
 
 
+def lit(on, b, room):
+    """点けるか。on は真偽か、点ける所の一覧。「LDK」は部屋、「3F」は階、「3F 0? 寝室」のように * と ? も使える。"""
+    full = b["pre"] + room
+    return on if isinstance(on, bool) else any(p in (room, b["name"], full) or fnmatch.fnmatchcase(full, p) for p in on)
+
+
 def fixtures(col, b, on=True, dim=1.0):
-    """照明器具。明るさと色温度は照明の表の値。on は真偽か、点ける部屋の名前の一覧。"""
+    """1階分の照明器具。明るさと色温度は照明の表の値。"""
     fl = b["levels"]["FL"]
-    for i, q in enumerate(b.get("lights", [])):
+    for i, q in enumerate(b.get("lights") or []):
         t = b["light_types"][q["type"]]
-        ob = bpy.data.objects[f"照明 {q['type']} {i + 1}"]
+        ob = bpy.data.objects[f"照明 {b['pre']}{q['type']} {i + 1}"]
         for s in ob.material_slots:            # 前の画像の点灯を戻す
             s.link = "DATA"
         x, y = q["at"]
-        r = next(r for r in b["rooms"] if r["area"][0] <= x <= r["area"][2] and r["area"][1] <= y <= r["area"][3])
-        if not on or (isinstance(on, list) and r["name"] not in on):
+        r = room_at(b, (x, y))
+        if not lit(on, b, r["name"]):
             continue
         if t["kind"] == "downlight":
             half, blend = math.radians(t.get("beam", 80) / 2 + 10), 0.7

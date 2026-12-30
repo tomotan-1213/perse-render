@@ -206,10 +206,13 @@ def floor_under(x, y, z):
 
 def props(s, lib, b, root, col):
     made = []
-    fl = b["levels"]["FL"]
+    fl = {t["name"]: t["fl"] for t in b["storeys"]}
     for i, q in enumerate(s.get("props", [])):
         x, y = q["at"][0] / 1000, q["at"][1] / 1000
-        z = floor_under(x, y, (q.get("drop", fl + 1300)) / 1000)
+        if q.get("storey") and q["storey"] not in fl:
+            raise SystemExit(f"{q['name']}: 階「{q['storey']}」が無い")
+        base = fl[q["storey"]] if q.get("storey") else 0             # storey を書いたら、drop はその階の床から
+        z = floor_under(x, y, (base + q["drop"] if "drop" in q else (base or b["storeys"][0]["fl"]) + 1300) / 1000)
         if q.get("kind") == "cushion":
             m = Mesh(i)
             m.cushion((0, 0, 0), q["size"], q["finish"], puff=0.75, axis="x", wrinkle=4, seed=i)
@@ -258,17 +261,17 @@ def plants(b, s, lib, col):
     return made
 
 
-SHELL = ("壁", "屋根", "屋根の金物", "樋", "基礎の水切り")
+SHELL = ("壁", "屋根", "屋根の金物", "屋根の瓦", "笠木", "樋", "基礎の水切り")
 
 
 def neighbors(b, s, lib, col, root):
     """隣家は、この建物の外側だけを向きと色を変えて並べる。木立ちで地平線を隠す。"""
-    pts = b["walls"]["exterior"]["path"]
+    pts = [p for t in b["storeys"] for e in t["walls"]["exterior"] for p in e["path"]]
     cx, cy = [(min(p[k] for p in pts) + max(p[k] for p in pts)) / 2000 for k in range(2)]
-    ext = [ob for ob in bpy.data.objects if ob.name in SHELL or ob.get("exterior")]
+    ext = [ob for ob in bpy.data.objects if ob.name.split(" ")[0] in SHELL or ob.get("exterior")]
     for i, q in enumerate(s.get("neighbors", {}).get("houses", [])):
-        swap = {b["exterior_finish"]: q["wall"], **{f: q["wall"] for r in b["rooms"] if r.get("outdoor") for f in (r["finish"].get("wall"),) if f}}
-        swap |= {b["roof"]["finish"][k]: q["roof"] for k in ("top", "fascia")}
+        swap = {b["exterior_finish"]: q["wall"], **{f: q["wall"] for t in b["storeys"] for r in t["rooms"] if r.get("outdoor") for f in (r["finish"].get("wall"),) if f}}
+        swap |= {r["finish"][k]: q["roof"] for r in b["roofs"] for k in ("top", "fascia") if r["finish"].get(k)}
         cache = {}
         T = Matrix.Translation((q["at"][0] / 1000, q["at"][1] / 1000, -0.05)) @ Matrix.Rotation(math.radians(q["rotate"]), 4, "Z") @ Matrix.Diagonal((*q.get("scale", [1, 1, 1]), 1)) @ Matrix.Translation((-cx, -cy, 0))
         for ob in ext:

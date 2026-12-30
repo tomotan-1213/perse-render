@@ -1,0 +1,72 @@
+# 10階建ての小さな宿。客室の型・同じ階の繰り返し・吹き抜け・低い棟・上の階の張り出しを、少ない部品で確かめる。
+name: 試験用の塔
+site: {latitude: 35.0, longitude: 137.0, north: 0, boundary: [[-5000, -9000], [20000, -9000], [20000, 12000], [-5000, 12000]]}
+grid: {x: {X1: 0, X2: 12000, X3: 16000}, y: {Y1: 0, Y2: 6000}}
+units:
+  A:
+    size: [4000, 4000]
+    openings:
+      - {id: W, mark: W1, center: [2000, 0], along: x, width: 1800, height: 1400, sill: 700, kind: sliding, panels: 2, color: 黒, glass: clear}
+      - {id: D, mark: D1, center: [3300, 4000], along: x, width: 800, height: 2000, sill: 0, kind: hinged, color: 白, hinge: east, swing: south}
+    rooms:
+      - {name: 客室, area: [0, 0, 4000, 4000], floor: 0, ceiling: 2400, finish: {floor: 床, base: 白, wall: 白, ceiling: 白}}
+    furniture:
+      - {name: 寝台, kind: bed, center: [1100, 2500], size: [1200, 2000, 500], bottom: 0, facing: south, room: 客室, finish: {main: 白}}
+    lights:
+      - {type: DL, at: [2000, 2000]}
+storeys:
+  - name: 1F
+    fl: 200
+    walls:
+      exterior: [{path: [[0, 0], [16000, 0], [16000, 6000], [0, 6000]], outside: 100, inside: 100}]
+      interior: [{from: [12000, 0], to: [12000, 6000], thickness: 200}]
+    openings:
+      - {id: G1, mark: G1, center: [4000, 0], along: x, width: 6000, height: 5600, sill: 0, kind: curtain, cols: 4, rows: [2400], color: 黒, glass: clear}
+      - {id: D2, mark: D2, center: [12000, 3000], along: y, width: 1600, height: 2100, sill: 0, kind: double, color: 白, swing: east}
+    rooms:
+      - {name: ロビー, area: [0, 0, 8000, 6000], floor: 0, ceiling: 2700, open: true, finish: {floor: 床, base: 白, wall: 白, ceiling: 白}}
+      - {name: 受付, area: [8000, 0, 12000, 6000], floor: 0, ceiling: 2700, finish: {floor: 床, base: 白, wall: 白, ceiling: 白}}
+      - {name: 食堂, area: [12000, 0, 16000, 6000], floor: 0, ceiling: 2500, finish: {floor: 床, base: 白, wall: 白, ceiling: 白}}
+    columns: [{at: [8000, 3000], size: [600, 600]}]
+  - name: 2F
+    fl: 3700
+    walls: {exterior: [{path: [[0, 0], [12000, 0], [12000, 6000], [0, 6000]], outside: 100, inside: 100}]}
+    rooms:
+      - {name: 吹き抜け, area: [0, 0, 8000, 6000], void: true, floor: 0, ceiling: 2700, finish: {wall: 白, ceiling: 白}}
+      - {name: 広間, area: [8000, 0, 12000, 6000], floor: 0, ceiling: 2700, finish: {floor: 床, base: 白, wall: 白, ceiling: 白}}
+    columns: [{at: [8000, 3000], size: [600, 600]}]
+    railings: [{path: [[8000, 100], [8000, 2700]], height: 1100, kind: glass}]
+  - name: 3F
+    fl: 7200
+    walls:
+      exterior: [{path: [[0, -1000], [12000, -1000], [12000, 6000], [0, 6000]], outside: 100, inside: 100}]
+      interior:
+        - {from: [0, 3000], to: [12000, 3000], thickness: 120}
+        - {from: [4000, -1000], to: [4000, 3000], thickness: 200}
+        - {from: [8000, -1000], to: [8000, 3000], thickness: 200}
+    place:
+      - {unit: A, as: "01", at: [0, -1000]}
+      - {unit: A, as: "02", at: [4000, -1000], mirror: x}
+      - {unit: A, as: "03", at: [8000, -1000]}
+    rooms:
+      - {name: 廊下, area: [0, 3000, 12000, 6000], floor: 0, ceiling: 2300, finish: {floor: 床, base: 白, wall: 白, ceiling: 白}}
+  - {name: 4F, fl: 10200, same_as: 3F}
+  - {name: 5F, fl: 13200, same_as: 3F}
+  - {name: 6F, fl: 16200, same_as: 3F}
+  - {name: 7F, fl: 19200, same_as: 3F}
+  - {name: 8F, fl: 22200, same_as: 3F}
+  - {name: 9F, fl: 25200, same_as: 3F}
+  - {name: 10F, fl: 28200, same_as: 3F}
+roofs:
+  - {name: 塔, storey: 10F, kind: flat, area: [0, -1000, 12000, 6000], top: 31400, parapet: 900, thickness: 200, finish: {top: コンクリート}}
+  - {name: 食堂, storey: 1F, kind: shed, high: west, area: [12000, 0, 16000, 6000], eave_height: 3100, slope: 0.1, thickness: 150, eaves: 500, verges: 400, finish: {top: 屋根, fascia: 白, soffit: 白}}
+foundation: {top: 150, finish: コンクリート}
+exterior_finish: 白
+finishes: {白: 塗装, 床: 板, 屋根: 鋼板, コンクリート: コンクリート}
+light_types: {DL: {kind: downlight, diameter: 100, lumen: 500, kelvin: 3000}}
+views:
+  - {sheet: 1階平面図, kind: plan, storey: 1F, origin: [0, 0], u: +x, v: +y}
+  - {sheet: 基準階平面図, kind: plan, storey: [3F, 4F, 5F, 6F, 7F, 8F, 9F, 10F], origin: [0, 0], u: +x, v: +y}
+  - {sheet: 南立面図, kind: elevation, origin: [0, 0], u: +x, v: +z, at: -1000}
+sources: {}
+assumptions: []

@@ -5,12 +5,14 @@
 """
 import math
 
+import parts
+import roof
 from geom import Mesh, boards, ccw, collection
 
 DETAIL = {
     "サッシの奥行": 85, "サッシを外壁の面から出す寸法": 10, "障子（動く枠）の見付": 38, "窓台の水切りの出": 25,
     "戸の厚さ": 36, "玄関ドアの厚さ": 50, "取っ手の高さ": 950, "基礎の水切りの出": 14,
-    "屋根のはぜ（立ち上がり）の高さ": 25, "樋の受け金物の間隔": 910, "デッキの束の間隔": 910, "側溝（L形）の幅": 300,
+    "屋根のはぜ（立ち上がり）の高さ": roof.HZ, "樋の受け金物の間隔": roof.BRACKET, "デッキの束の間隔": 910, "側溝（L形）の幅": 300,
 }
 SIDE = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 
@@ -27,11 +29,27 @@ def walls(d, col, patterns):
             m.face([(*p, z1) for p in ccw(t)], b["exterior_finish"])
         for t in band["down"]:
             m.face([(*p, z0) for p in ccw(t)[::-1]], b["exterior_finish"])
-    under = lambda p: roof_z(d, p) - b["roof"]["thickness"]
-    for a, c, fin in s["gable"]["sides"]:
-        z0 = s["gable"]["z0"]
-        m.face([(*a, z0), (*c, z0), (*c, under(c)), (*a, under(a))], b["exterior_finish"])
-    m.build("壁", col, tag="wall")
+    for a, c, fin, z0, za, zc in s["gable"]:
+        flat = abs(za - zc) < 0.01
+        if flat and fin in patterns:
+            wall_side(m, a, c, z0, za, fin, patterns)
+        else:
+            m.face([(*a, z0), (*c, z0), (*c, zc), (*a, za)], b["exterior_finish"] if not d["pre"] else fin)
+    for q in s["soffit"]:                      # 上の階が張り出した下の面
+        for t in q["tris"]:
+            m.face([(*p, q["z"]) for p in ccw(t)[::-1]], b["exterior_finish"])
+    m.build(f"壁 {d['pre']}".strip(), col, tag="wall")
+    m = Mesh(8)
+    for a, c, n, z0, z1, fin in s["drops"]:    # 天井の高さが違う所の縦の面
+        t = 10
+        A, C = (a[0] + n[0] * t, a[1] + n[1] * t), (c[0] + n[0] * t, c[1] + n[1] * t)
+        for p, q in ((a, c), (A, C)):
+            m.face([(*p, z0), (*q, z0), (*q, z1), (*p, z1)], fin)
+        m.face([(*a, z0), (*c, z0), (*C, z0), (*A, z0)], fin)
+    if m.f:
+        m.build(f"天井の見切り {d['pre']}".strip(), col, tag="detail")
+    if not d["first"]:
+        return
 
     # 基礎の上の水切り
     top = b["foundation"]["top"]
@@ -67,20 +85,13 @@ def wall_side(m, a, c, z0, z1, fin, patterns):
         m.face([(*a, z0), (*c, z0), (*c, z1), (*a, z1)], fin)
 
 
-def roof_z(d, p):
-    r, s = d["building"]["roof"], d["shapes"]
-    lo, hi = (s["bounds"][1], s["bounds"][3]) if r["ridge_along"] == "x" else (s["bounds"][0], s["bounds"][2])
-    q = p[1] if r["ridge_along"] == "x" else p[0]
-    return r["eave_height"] + min(q - lo, hi - q) * r["slope"]
-
-
 def rooms(d, col, scene):
     b, s = d["building"], d["shapes"]
     fl = b["levels"]["FL"]
     bh, bt = b.get("details", {}).get("baseboard", [60, 9])
     for r, q in zip(b["rooms"], s["rooms"]):
         z = fl + r["floor"]
-        name = r["name"]
+        name = d["pre"] + r["name"]
         m = Mesh(name)
         pieces = scene["floors"].get(name)
         for p in q["floor"]:
@@ -91,12 +102,21 @@ def rooms(d, col, scene):
             m.face([(*p, z) for p in ccw(pc["ring"])], r["finish"]["floor"], g, off, tone)
             for a, c in zip(ccw(pc["ring"]), ccw(pc["ring"])[1:] + ccw(pc["ring"])[:1]):
                 m.face([(*a, z - 4), (*c, z - 4), (*c, z), (*a, z)], r["finish"]["floor"], g, off, tone)
-        m.build(f"床 {name}", col, tag="floor")
+        if m.f:
+            m.build(f"床 {name}", col, tag="floor")
+        if r.get("open"):
+            continue
         m = Mesh(name + "c")
         zc = fl + r["ceiling"]
         fin = r["finish"]["ceiling"]
         pat = scene["patterns"].get(fin)
-        if pat and pat["kind"] == "boards":
+        if name in scene.get("ceil_pieces", {}):
+            for pc in scene["ceil_pieces"][name]:
+                off, tone = m.piece()
+                m.face([(*p, zc) for p in ccw(pc["ring"])[::-1]], fin, pc["grain"], off, tone)
+            for t in scene["ceilings"][name]:
+                m.face([(*p, zc + 4) for p in ccw(t)[::-1]], fin + "#目地")
+        elif pat and pat["kind"] == "boards":
             x0, y0 = [min(p[k] for q_ in q["net"] for p in q_["rings"][0]) for k in (0, 1)]
             x1, y1 = [max(p[k] for q_ in q["net"] for p in q_["rings"][0]) for k in (0, 1)]
             boards(m, (x0, y1, zc), (1, 0, 0), (0, -1, 0), x1 - x0, y1 - y0, fin, dict(pat, along="u"), seed=name)
@@ -145,11 +165,10 @@ def openings(d, col):
     from shapely_free import outward
     b = d["building"]
     fl = b["levels"]["FL"]
-    e = b["walls"]["exterior"]
     det = b.get("details", {})
     cw, cp = det.get("casing", [25, 10])
-    for o in b["openings"]:
-        ext = outward(b, o)
+    for o in b.get("openings") or []:
+        ext, e = outward(b, o)
         F = Frame(o, ext is not None, ext or 1)
         if ext is not None:
             din, dout = -e["inside"], e["outside"]
@@ -159,11 +178,23 @@ def openings(d, col):
         W, H, z = o["width"], o["height"], fl + o["sill"]
         m = Mesh(o["id"])
         k = o["kind"]
-        if k in ("sliding", "fixed", "casement", "awning"):
+        if k == "curtain":
+            parts.curtain(m, F, o, W, H, z, din, dout, bars, glazing)
+        elif k == "auto":
+            parts.auto(m, F, o, W, H, z, din, dout, glazing)
+        elif k == "double":
+            parts.double(m, F, o, W, H, z, din, dout)
+        elif k == "elevator":
+            parts.elevator(m, F, o, W, H, z, din, dout)
+        elif k in ("shoji", "fusuma"):
+            parts.screens(m, F, o, W, H, z, din, dout)
+        elif k == "open":
+            parts.lining(m, F, W, H, z, din, dout, o.get("frame_finish") or "@木枠")
+        elif k in ("sliding", "fixed", "casement", "awning"):
             window(m, F, o, W, H, z, din, dout, cw, cp, det.get("window_frame", 40))
         else:
             door(m, F, o, W, H, z, din, dout, cw, cp)
-        m.build(f"建具 {o['id']}", col, tag="opening", bevel=0)["exterior"] = int(ext is not None)
+        m.build(f"建具 {d['pre']}{o['id']}", col, tag="opening", bevel=0)["exterior"] = int(ext is not None)
 
 
 def on_wall(o, w):
@@ -322,93 +353,6 @@ def entrance(m, F, o, W, H, z, din, dout, cw, cp):
     F.box(m, (-h + cw, din - cp, z + H - cw), (h - cw, d0, z + H), "@木枠", "u")
 
 
-def roof(d, col):
-    b, s = d["building"], d["shapes"]
-    r = b["roof"]
-    fin = r["finish"]
-    x = r["ridge_along"] == "x"
-    lo, hi = (s["bounds"][1], s["bounds"][3]) if x else (s["bounds"][0], s["bounds"][2])
-    a, c = (s["bounds"][0], s["bounds"][2]) if x else (s["bounds"][1], s["bounds"][3])
-    a, c = a - r["verges"], c + r["verges"]
-    P = lambda t, q, z: (t, q, z) if x else (q, t, z)
-    zt = lambda q: r["eave_height"] + min(q - lo, hi - q) * r["slope"]
-    ridge, T = s["ridge"], r["thickness"]
-    e0, e1 = lo - r["eaves"], hi + r["eaves"]
-    order = (lambda pts: pts) if x else (lambda pts: pts[::-1])
-    m = Mesh(3)
-    for q0, q1 in ((e0, ridge), (ridge, e1)):
-        m.face(order([P(a, q0, zt(q0)), P(c, q0, zt(q0)), P(c, q1, zt(q1)), P(a, q1, zt(q1))]), fin["top"])
-        m.face(order([P(a, q1, zt(q1) - T), P(c, q1, zt(q1) - T), P(c, q0, zt(q0) - T), P(a, q0, zt(q0) - T)]), fin["soffit"])
-    for t, f in ((a, 1), (c, -1)):
-        pts = [P(t, e0, zt(e0) - T), P(t, e0, zt(e0)), P(t, ridge, zt(ridge)), P(t, ridge, zt(ridge) - T)]
-        pt2 = [P(t, ridge, zt(ridge) - T), P(t, ridge, zt(ridge)), P(t, e1, zt(e1)), P(t, e1, zt(e1) - T)]
-        for p in (pts, pt2):
-            m.face(order(p[::f]), fin["fascia"])
-    m.face(order([P(a, e0, zt(e0) - T), P(c, e0, zt(e0) - T), P(c, e0, zt(e0)), P(a, e0, zt(e0))]), fin["fascia"])
-    m.face(order([P(c, e1, zt(e1) - T), P(a, e1, zt(e1) - T), P(a, e1, zt(e1)), P(c, e1, zt(e1))]), fin["fascia"])
-    m.build("屋根", col, tag="roof")
-
-    m = Mesh(4)
-    hz = DETAIL["屋根のはぜ（立ち上がり）の高さ"]
-    if r.get("seam"):
-        n = int((c - a) // r["seam"])
-        for i in range(n + 1):
-            t = min(a + r["seam"] * i, c - 6)
-            t = max(t, a + 6)
-            for q0, q1 in ((e0 + 4, ridge), (ridge, e1 - 4)):
-                strip(m, P, order, t, 5, q0, q1, zt, 0, hz, fin["top"])
-    # 棟包みと、けらばの縁
-    for q0, q1 in ((ridge - 130, ridge), (ridge, ridge + 130)):
-        strip(m, P, order, (a + c) / 2, (c - a) / 2 + 8, q0, q1, zt, 0, hz + 8, fin["top"])
-    for t in (a - 4, c + 4):
-        for q0, q1 in ((e0, ridge), (ridge, e1)):
-            strip(m, P, order, t, 14, q0, q1, zt, -T * 0.0 - 30, hz + 2, fin["top"])
-    m.build("屋根の金物", col, tag="detail")
-
-    g = r.get("gutter")
-    if g:
-        m = Mesh(5)
-        R = g["width"] / 2
-        for q, f in ((e0, -1), (e1, 1)):
-            zc = zt(q) - 45
-            yc = q + f * (R + 6)
-            half = [(math.cos(math.pi * k / 14) * R, -math.sin(math.pi * k / 14) * R) for k in range(15)]
-            for (p0, z0), (p1, z1) in zip(half, half[1:]):
-                for s_, off in ((1, 0), (-1, 2.5)):
-                    k = 1 - off / R
-                    m.face([P(a, yc + p0 * k, zc + z0 * k), P(c, yc + p0 * k, zc + z0 * k), P(c, yc + p1 * k, zc + z1 * k), P(a, yc + p1 * k, zc + z1 * k)][::s_], g["finish"], smooth=True)
-            for t in (a, c):
-                m.face([P(t, yc + p, zc + z) for p, z in half], g["finish"]), m.face([P(t + (1 if t == a else -1), yc + p, zc + z) for p, z in half][::-1], g["finish"])
-            for p in (-R, R):
-                m.tube([P(a, yc + p, zc), P(c, yc + p, zc)], 3.5, g["finish"], 8)
-            t = a + 200
-            while t < c - 100:
-                m.tube([P(t, q, zc + 20), P(t, yc, zc + 8), P(t, yc + f * R, zc + 2)], 3, g["finish"], 6)
-                t += DETAIL["樋の受け金物の間隔"]
-            # 竪樋: 建物の角のそば
-            e = b["walls"]["exterior"]
-            wall = (lo - e["outside"]) if f < 0 else (hi + e["outside"])
-            rp = g.get("pipe", 60) / 2
-            for t in (a + r["verges"] - 50, c - r["verges"] + 50):
-                y1 = wall + f * (rp + 25)
-                zb = zc - R
-                m.tube([P(t, yc, zb + 8), P(t, yc, zb - 60), P(t, yc - f * 25, zb - 95), P(t, y1 + f * 25, zb - 260), P(t, y1, zb - 295), P(t, y1, 30)], rp, g["finish"], 20)
-                for z in (600, 1500, 2300):
-                    m.tube([P(t, y1, z), P(t, y1, z + 22)], rp + 3, g["finish"], 20)
-                    m.tube([P(t, y1, z + 11), P(t, wall, z + 11)], 5, g["finish"], 8)
-        m.build("樋", col, tag="detail")
-
-
-def strip(m, P, order, t, half, q0, q1, zt, h0, h1, mat):
-    """屋根の勾配に沿う細長い箱。"""
-    lo = [P(t - half, q0, zt(q0) + h0), P(t + half, q0, zt(q0) + h0), P(t + half, q1, zt(q1) + h0), P(t - half, q1, zt(q1) + h0)]
-    up = [P(t - half, q0, zt(q0) + h1), P(t + half, q0, zt(q0) + h1), P(t + half, q1, zt(q1) + h1), P(t - half, q1, zt(q1) + h1)]
-    m.face(order(up), mat)
-    for i in range(4):
-        j = (i + 1) % 4
-        m.face(order([lo[i], lo[j], up[j], up[i]]), mat)
-
-
 def outdoor(d, col, patterns):
     b = d["building"]
     for i, q in enumerate(b.get("outdoor", [])):
@@ -487,7 +431,7 @@ def fence(m, q, fin, pat, b):
 def electrical(d, col):
     b = d["building"]
     fl = b["levels"]["FL"]
-    for i, q in enumerate(b.get("electrical", [])):
+    for i, q in enumerate(b.get("electrical") or []):
         m = Mesh(i)
         n = SIDE[q["face"]]
         u = (-n[1], n[0])
@@ -501,14 +445,20 @@ def electrical(d, col):
                     m.box(P(a - 1, 8.4, h - 5), P(a + 1, 8.7, h + 5), "@黒")
         else:
             m.box(P(-22, 7, -48), P(22, 10, 48), "@白い樹脂")
-        m.build(f"電気 {q['kind']} {i + 1}", col, tag="electrical", bevel=1)
+        m.build(f"電気 {d['pre']}{q['kind']} {i + 1}", col, tag="electrical", bevel=1)
+
+
+def storey(st, scene):
+    """1階分。st は階の寸法データと、平面から計算した形。"""
+    col = collection("建物")
+    walls(st, col, scene["patterns"])
+    rooms(st, col, scene)
+    openings(st, collection("建具", col))
+    electrical(st, col)
+    parts.build(st, col)
 
 
 def build(d, scene):
-    col = collection("建物")
-    walls(d, col, scene["patterns"])
-    rooms(d, col, scene)
-    openings(d, collection("建具", col))
-    roof(d, col)
-    electrical(d, col)
+    """屋根と外構。階に属さない物。"""
+    roof.build(d, collection("建物"))
     outdoor(d, collection("外構"), scene["patterns"])
