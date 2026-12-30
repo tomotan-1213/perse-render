@@ -35,7 +35,7 @@ def blender():
 
 def sh(cmd, **k):
     """出力の多い Blender の経過を落として、必要な行だけ見せる。"""
-    env = {**os.environ, "PYTHONUTF8": "1"}
+    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
     p = subprocess.Popen([str(c) for c in cmd], cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", **k)
     for line in p.stdout:
         if line.strip() and not any(q in line for q in QUIET):
@@ -85,7 +85,8 @@ def render(project, args, local=False):
                 t.add(ROOT / p, p, filter=lambda i: None if "__pycache__" in i.name else i)
     subprocess.run(["ssh", host, f"mkdir -p {there} && tar xf - -C {there}"], input=pack.getvalue(), check=True)
     q = " ".join(shlex.quote(a) for a in args)
-    sh(["ssh", host, f"cd {there} && python3 tools/assets.py {shlex.quote(rel)} {"--final" if "--final" in args else ""} && "
+    final = "--final" if "--final" in args else ""
+    sh(["ssh", host, f"cd {there} && python3 tools/assets.py {shlex.quote(rel)} {final} && "
         f".blender/*/blender --background --factory-startup --python-exit-code 3 --python tools/blender/render.py -- {shlex.quote(rel)} {q} 2>&1"])
     back = subprocess.run(["ssh", host, f"cd {there} && tar cf - {shlex.quote(rel)}/renders"], stdout=subprocess.PIPE, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(back)) as t:

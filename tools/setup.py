@@ -57,6 +57,8 @@ def setup_blender():
             sys.exit("取得したファイルのチェックサムが公式の値と違います。もう一度実行してください。")
         # 途中で止まった展開を完成品と見間違えないよう、別名で展開してから移す
         temp = work / "extracting"
+        if platform.system() == "Windows":
+            temp = Path("\\\\?\\" + str(temp))      # 260 文字を超える場所にも展開できるように
         shutil.rmtree(temp, ignore_errors=True)
         print("展開中…", flush=True)
         if name.endswith(".zip"):

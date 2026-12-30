@@ -20,4 +20,4 @@ assets/
 *.exr
 work/
 examples/*/model/
-examples/*/renders/試し描き/
+examples/*/renders/
