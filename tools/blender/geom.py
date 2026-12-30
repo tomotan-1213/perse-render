@@ -148,6 +148,44 @@ class Mesh:
             f = fn if flip else (lambda s, t, g=fn: g(1 - s, t))
             self.grid(f, nu, nu, mat, tone=tone, size=(2 * A / 1000, 2 * B / 1000), off=off)
 
+    def pad(self, c, size, r, mat, puff=0, axis=2, n=14, seed=0):
+        """角を半径 r で丸めた詰め物。axis の向きの両面が puff だけふくらむ。外形は size に収まる。"""
+        from mathutils import noise
+        h = [size[k] / 2 - (puff if k == axis else 0) for k in range(3)]
+        off, tone = self.piece()
+
+        def steps(a):              # 角の丸い所は細かく、平らな所は粗く
+            e = [a - r * (1 - math.sin(math.pi / 2 * k / 6)) for k in range(6)]
+            return sorted({round(x, 3) for x in [-q for q in e] + [(-1 + 2 * k / n) * (a - r) for k in range(n + 1)] + e + [-a, a]})
+
+        def at(p):
+            q = Vector([max(-(h[k] - r), min(h[k] - r, p[k])) for k in range(3)])
+            d = Vector(p) - q
+            v = q + d.normalized() * r if d.length > 1e-6 else q
+            b = math.prod(max(0, 1 - (p[k] / h[k]) ** 2) ** 0.6 for k in range(3) if k != axis)
+            f = max(-1, min(1, v[axis] / h[axis]))
+            v[axis] += f * puff * b * (0.9 + 0.1 * noise.noise(v / 140 + Vector((seed * 5.3, 0, 0))))
+            return tuple(c[k] + v[k] for k in range(3))
+        for k in range(3):
+            a, b = [q for q in range(3) if q != k]
+            A, B = steps(h[a]), steps(h[b])
+            for s in (-1, 1):
+                base = len(self.v)
+                for y in B:
+                    for x in A:
+                        p = [0, 0, 0]
+                        p[a], p[b], p[k] = x, y, s * h[k]
+                        self.v.append(at(p))
+                w = len(A)
+                for j in range(len(B) - 1):
+                    for i in range(w - 1):
+                        q = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                        if (s > 0) != (k != 1):
+                            q.reverse()
+                        self.f.append(tuple(base + y * w + x for x, y in q))
+                        self.uv.append([(off[0] + A[x] / 1000, off[1] + B[y] / 1000) for x, y in q])
+                        self.m.append(mat), self.tone.append(tone), self.smooth.append(True)
+
     def build(self, name, collection, bevel=0, tag="", move=None):
         """メッシュを Blender の物として置く。tag は照合で使う種類。"""
         me = bpy.data.meshes.new(name)

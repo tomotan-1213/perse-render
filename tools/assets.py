@@ -47,9 +47,11 @@ def get(kind, name, res):
         for src, dst in MAPS.items():
             if src in files:
                 q = files[src][nearest(files[src], res)]
-                f = q.get("jpg") or q.get("png")
-                main[dst] = f"{dst}_{res}.{'jpg' if 'jpg' in q else 'png'}"
+                ext = "png" if "png" in q and (dst == "disp" or "jpg" not in q) else "jpg"   # 高さは段差が出ないように 16 bit
+                f = q[ext]
+                main[dst] = f"{dst}_{res}.{ext}"
                 jobs.append((f["url"], folder / main[dst], f["md5"]))
+        main["size_m"] = json.loads(fetch(f"https://api.polyhaven.com/info/{name}"))["dimensions"][0] / 1000
     elif kind == "hdris":
         q = files["hdri"][nearest(files["hdri"], res)]
         f = q.get("exr") or q["hdr"]
@@ -72,7 +74,7 @@ def get(kind, name, res):
 
 def main(project):
     want = json.loads((Path(project) / "work" / "scene.json").read_text(encoding="utf-8")).get("assets", {})
-    todo = [(k, n, r) for k, q in want.items() for n, r in q.items() if not (STORE / k / n / f"{r}.json").exists()]
+    todo = [(k, n, r) for k, q in want.items() for n, rs in q.items() for r in rs if not (STORE / k / n / f"{r}.json").exists()]
     with ThreadPoolExecutor(4) as ex:
         for n in ex.map(lambda a: get(*a), todo):
             print("取得:", n, flush=True)

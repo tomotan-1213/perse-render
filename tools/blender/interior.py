@@ -237,15 +237,15 @@ def sofa(m, A, B, H, f, q):
         for y in (-b + 80, b - 80):
             m.tube([(x, y, 0), (x, y, base)], [14, 20], "@オークの脚", 20)
     m.box((-a + 25, -b + 25, base - 15), (a - 25, b - 45, base), "@黒")
-    m.cushion((0, 0, base + 65), (A - 10, B - 20, 150), c, puff=0.08, nu=48, wrinkle=1.0, seed=1)
+    m.pad((0, 0, base + 65), (A - 12, B - 14, 150), 22, c)
     for s in (-1, 1):
-        m.cushion((s * (a - arm / 2), 8, (base + 590) / 2 + 20), (arm, B - 18, 590 - base + 20), c, puff=0.16, nu=48, axis="x", wrinkle=1.5, seed=2 + s)
-    m.cushion((0, -b + 85, (base + 640) / 2 + 10), (A - 2 * arm + 30, 165, 640 - base + 20), c, puff=0.14, nu=48, axis="y", wrinkle=1.5, seed=5)
+        m.pad((s * (a - arm / 2), 0, (base + 590) / 2), (arm, B, 590 - base), 46, c, puff=7, axis=0, seed=2 + s)
+    m.pad((0, -b + 84, (base + 640) / 2), (A - 2 * arm + 20, 160, 640 - base), 40, c, puff=6, axis=1, seed=5)
     n = 2
     w = (A - 2 * arm) / n
     for i in range(n):
         x = -a + arm + w * (i + 0.5)
-        m.cushion((x, 60, seat - 58), (w - 3, B - 215, 190), c, puff=0.30, nu=56, wrinkle=3.0, sag=6, seed=11 + i)
+        m.pad((x, 60, seat - 62), (w - 4, B - 200, 176), 42, c, puff=22, axis=2, n=20, seed=11 + i)
         tilt(m, lambda k: k.cushion((x + (i - 0.5) * 6, 0, 0), (w - 14, 190, 400), c, puff=0.55, nu=56, axis="y", wrinkle=5, seed=21 + i), (0, -b + 235, seat + 165), 11, H - 2)
 
 
@@ -337,7 +337,7 @@ def lights(d):
         m = Mesh(i)
         if t["kind"] == "downlight":
             m.lathe((x, y), [(R - 8, zc + 60), (R - 6, zc + 2), (R - 5, zc - 1), (R + 2, zc - 2.5), (R + 4, zc)], "@白い樹脂")
-            m.face([(x + (R - 8) * math.cos(a), y + (R - 8) * math.sin(a), zc + 45) for a in (-2 * math.pi * k / 32 for k in range(32))], "@発光面")
+            m.face([(x + (R - 8) * math.cos(a), y + (R - 8) * math.sin(a), zc + 14) for a in (-2 * math.pi * k / 32 for k in range(32))], "@発光面")
         elif t["kind"] == "ceiling":
             m.lathe((x, y), [(0, zc - 90), (R * 0.8, zc - 88), (R * 0.97, zc - 70), (R, zc - 40), (R * 0.97, zc - 12), (R * 0.9, zc)], "@乳白カバー")
         else:

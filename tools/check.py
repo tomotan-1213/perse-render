@@ -8,6 +8,7 @@
   3. 建具・照明の数（図面の読み取りではなく、寸法データとモデルの間）
 出力: work/照合.md、work/照合_<図面>.png（黒が図面、赤がモデル）、work/check.json（合否。本番の描画が見る）
 """
+import hashlib
 import argparse
 import json
 import sys
@@ -271,7 +272,7 @@ def main(project):
     md += ["## 寸法の全件", "", "| 図面 | 図面の寸法 | モデル | 測った所 |", "|---|---|---|---|"]
     md += [f"| {r['sheet']} | {r['value']:,.0f} | {r.get('model', '—')} | {r.get('from', '')} → {r.get('to', '')} |" for r in rows]
     (work / "照合.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    (work / "check.json").write_text(json.dumps({"ok": ok, "building_sha256": now, "model_sha256": building.digest(project / "model" / "model.blend"), "dims": len(rows), "failed": len(ng) + len(bad) + len(M.err) + len(wrong)}, ensure_ascii=False), encoding="utf-8")
+    (work / "check.json").write_text(json.dumps({"ok": ok, "building_sha256": now, "model_sha256": hashlib.sha256((project / "model" / "model.blend").read_bytes()).hexdigest(), "dims": len(rows), "failed": len(ng) + len(bad) + len(M.err) + len(wrong)}, ensure_ascii=False), encoding="utf-8")
     print("\n".join(md[: 40 if not ok else 6]))
     return ok
 

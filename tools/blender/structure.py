@@ -187,7 +187,7 @@ def glazing(F, m, u0, u1, z0, z1, d, mat):
 
 
 def window(m, F, o, W, H, z, din, dout, cw, cp, fw):
-    sash = "@サッシ"
+    sash = f"サッシ {o['color']}"
     glass = "@型ガラス" if o.get("glass") == "frosted" else "@ガラス"
     d1 = dout + DETAIL["サッシを外壁の面から出す寸法"]
     d0 = d1 - DETAIL["サッシの奥行"]
@@ -251,20 +251,20 @@ def door(m, F, o, W, H, z, din, dout, cw, cp):
         hs, _ = F.sign(o["hinge"])
         _, sw = F.sign(o["swing"])
         d0, d1 = sorted((sw * (dout + cp - 12), sw * (dout + cp - 12 - t)))      # 開く側の面に近づける
-        leaf(m, F, -i, i, z + 8, top, d0, d1, o.get("glass"))
+        leaf(m, F, -i, i, z + 8, top, d0, d1, o)
         lever(m, F, -hs * (i - 55), -hs, z + DETAIL["取っ手の高さ"], d0, d1)
         for q in (200, H / 2, H - 250):
             m.cyl(F(hs * (i + 2), sw * (dout + cp - 8), 0)[:2], 6, z + q, z + q + 90, "@金物", 12)
     elif k == "pocket":
         s, _ = F.sign(o["slide"])
-        leaf(m, F, -i, i, z + 8, top, -t / 2, t / 2, o.get("glass"))
+        leaf(m, F, -i, i, z + 8, top, -t / 2, t / 2, o)
         for f in (-1, 1):
             F.box(m, (-s * (i - 45) - 12, f * t / 2, z + 880), (-s * (i - 45) + 12, f * (t / 2 + 1.5), z + 1040), "@金物", "z")
     elif k == "folding":
         n = 4 if W > 1200 else 2
         w = 2 * i / n
         for q in range(n):
-            F.box(m, (-i + w * q + 1.5, dout - 34, z + 8), (-i + w * (q + 1) - 1.5, dout - 10, top), "@白い戸", "z")
+            F.box(m, (-i + w * q + 1.5, dout - 34, z + 8), (-i + w * (q + 1) - 1.5, dout - 10, top), f"戸 {o['color']}", "z")
         for q in ([w, -w] if n == 4 else [0]):
             F.box(m, (q - 6 - 40, dout - 10, z + 900), (q + 6 - 40, dout + 14, z + 1060), "@金物", "z")
     elif k == "bath_fold":
@@ -273,16 +273,17 @@ def door(m, F, o, W, H, z, din, dout, cw, cp):
             m.face([F(a + 31, 0, z + 38), F(c - 31, 0, z + 38), F(c - 31, 0, top - 30), F(a + 31, 0, top - 30)], "@型ガラス")
 
 
-def leaf(m, F, u0, u1, z0, z1, d0, d1, glass):
+def leaf(m, F, u0, u1, z0, z1, d0, d1, o):
+    glass, wood = o.get("glass"), f"戸 {o['color']}"        # 色は建具表の指定
     if glass:
         s = 101
-        bars(F, m, u0, u1, z0, z1, d0, d1, s, "@木の戸")
+        bars(F, m, u0, u1, z0, z1, d0, d1, s, wood)
         dm = (d0 + d1) / 2
         m.face([F(u0 + s, dm, z0 + s), F(u1 - s, dm, z0 + s), F(u1 - s, dm, z1 - s), F(u0 + s, dm, z1 - s)], "@型ガラス" if glass == "frosted" else "@ガラス")
         for f in (d0 + 6, d1 - 6):
-            bars(F, m, u0 + s, u1 - s, z0 + s, z1 - s, f - 4, f + 4, 10, "@木の戸")
+            bars(F, m, u0 + s, u1 - s, z0 + s, z1 - s, f - 4, f + 4, 10, wood)
     else:
-        F.box(m, (u0, d0, z0), (u1, d1, z1), "@木の戸", "z")
+        F.box(m, (u0, d0, z0), (u1, d1, z1), wood, "z")
 
 
 def lever(m, F, u, s, z, d0, d1):
@@ -301,11 +302,11 @@ def entrance(m, F, o, W, H, z, din, dout, cw, cp):
     F.box(m, (-h + fw, d0, z + H - fw), (h - fw, d1, z + H), "@サッシ", "u"), F.box(m, (-h + fw, d0, z), (h - fw, d1, z + 18), "@アルミ", "u")
     i0, i1 = -h + fw + 3, h - fw - 3
     a, c = d1 - 22 - t, d1 - 22
-    F.box(m, (i0, a, z + 20), (i1, c - 6, z + H - fw - 4), "@玄関ドア", "z")
+    F.box(m, (i0, a, z + 20), (i1, c - 6, z + H - fw - 4), f"戸 {o['color']}", "z")
     n = 7
     w = (i1 - i0) / n
     for q in range(n):                    # 外側の縦板
-        F.box(m, (i0 + w * q + 1.5, c - 6, z + 20), (i0 + w * (q + 1) - 1.5, c, z + H - fw - 4), "@玄関ドア", "z")
+        F.box(m, (i0 + w * q + 1.5, c - 6, z + 20), (i0 + w * (q + 1) - 1.5, c, z + H - fw - 4), f"戸 {o['color']}", "z")
     hs, _ = F.sign(o["hinge"])
     u = -hs * (h - fw - 75)
     L = 1200 if "1,200" in str(o.get("note", "")) or "1200" in str(o.get("note", "")) else 600
@@ -429,11 +430,11 @@ def outdoor(d, col, patterns):
             z = q["top"] - t
             nx = max(1, round((x1 - x0) / DETAIL["デッキの束の間隔"]))
             for j in range(nx + 1):
-                x = min(max(x0 + (x1 - x0) * j / nx, x0 + 35), x1 - 35)
-                u.box((x - 30, y0 + 10, z - 90), (x + 30, y1, z), fin, "y")
-                for y in (y0 + 60, (y0 + y1) / 2, y1 - 120):
+                x = min(max(x0 + (x1 - x0) * j / nx, x0 + 80), x1 - 80)
+                u.box((x - 30, y0 + 25, z - 90), (x + 30, y1, z), fin, "y")
+                for y in (y0 + 75, (y0 + y1) / 2, y1 - 120):
                     u.box((x - 45, y - 45, 40), (x + 45, y + 45, z - 90), fin, "z"), u.box((x - 90, y - 90, -20), (x + 90, y + 90, 40), "@コンクリート")
-            u.box((x0, y0, z - 90), (x1, y0 + 25, z), fin, "x"), u.box((x0, y0, z - 90), (x0 + 25, y1, z), fin, "y"), u.box((x1 - 25, y0, z - 90), (x1, y1, z), fin, "y")
+            u.box((x0, y0, z - 90), (x1, y0 + 25, z), fin, "x"), u.box((x0, y0 + 25, z - 90), (x0 + 25, y1, z), fin, "y"), u.box((x1 - 25, y0 + 25, z - 90), (x1, y1, z), fin, "y")
             u.build(f"外構の下地 {q['name']}", col, tag="detail", bevel=2)
         elif k in ("slab", "paving"):
             x0, y0, x1, y1 = q["area"]

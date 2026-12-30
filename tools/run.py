@@ -1,0 +1,106 @@
+"""まとめて動かす入口。
+
+  python tools/run.py model  <案件>                      寸法データ → モデル → 図面との照合
+  python tools/run.py render <案件> [--shots 名前,名前]   試し描き（小さく速い）
+  python tools/run.py render <案件> --final              本番（照合に合格したモデルだけ）
+  python tools/run.py render <案件> --shots 内観_昼 --view '{"at":[6100,3400,1400],"look":[1500,1200],"lens":24}'
+                                                        その場で視点を変えて確かめる
+  python tools/run.py all    <案件> --preview            図面の読み取りから試し描きまで
+
+手元の PC だけで動く。config.local.toml に [remote] があるときだけ、描画を別の PC に送る（--local で止められる）。
+"""
+import argparse
+import io
+import os
+import shlex
+import subprocess
+import sys
+import tarfile
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PY = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+QUIET = ("Fra:", "blend  ", "Blender ", "Read ", "Saved:", "Time:", "WARNING HIPEW", "Device with name")
+
+
+def blender():
+    got = sorted((ROOT / ".blender").glob("*/blender.exe" if os.name == "nt" else "*/blender"))
+    if not got:
+        raise SystemExit("Blender が無い。先に python tools/setup.py を実行する")
+    return got[-1]
+
+
+def sh(cmd, **k):
+    """出力の多い Blender の経過を落として、必要な行だけ見せる。"""
+    env = {**os.environ, "PYTHONUTF8": "1"}
+    p = subprocess.Popen([str(c) for c in cmd], cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", **k)
+    for line in p.stdout:
+        if line.strip() and not any(q in line for q in QUIET):
+            print(line.rstrip(), flush=True)
+    if p.wait():
+        raise SystemExit(p.returncode)
+
+
+def prepare(project):
+    sh([PY, "-c", "import sys; sys.path.insert(0, 'tools'); import building, scene; building.prepare(sys.argv[1]); scene.prepare(sys.argv[1])", project])
+
+
+def bl(script, *args):
+    sh([blender(), "--background", "--factory-startup", "--python-exit-code", "3", "--python", ROOT / "tools" / "blender" / script, "--", *args])
+
+
+def model(project):
+    prepare(project)
+    bl("model.py", project)
+    sh([PY, "tools/check.py", project])
+
+
+def remote():
+    f = ROOT / "config.local.toml"
+    return tomllib.loads(f.read_text(encoding="utf-8")).get("remote") if f.exists() else None
+
+
+def render(project, args, local=False):
+    prepare(project)
+    r = None if local else remote()
+    if not r:
+        sh([PY, "tools/assets.py", project])
+        return bl("render.py", project, *args)
+    rel = project.relative_to(ROOT).as_posix()
+    host, there = r["host"], r["dir"]
+    if subprocess.run(["ssh", "-o", "ConnectTimeout=8", host, "true"]).returncode:
+        raise SystemExit(f"描画用の PC（{host}）につながらない。電源を確かめるか、--local を付けて手元で描く")
+    send = ["tools/assets.py", "tools/blender", f"{rel}/model/model.blend", f"{rel}/work/shapes.json", f"{rel}/work/scene.json", f"{rel}/work/check.json"]
+    pack = io.BytesIO()
+    with tarfile.open(fileobj=pack, mode="w") as t:
+        for p in send:
+            if (ROOT / p).exists():
+                t.add(ROOT / p, p, filter=lambda i: None if "__pycache__" in i.name else i)
+    subprocess.run(["ssh", host, f"mkdir -p {there} && tar xf - -C {there}"], input=pack.getvalue(), check=True)
+    q = " ".join(shlex.quote(a) for a in args)
+    sh(["ssh", host, f"cd {there} && python3 tools/assets.py {shlex.quote(rel)} && "
+        f".blender/*/blender --background --factory-startup --python-exit-code 3 --python tools/blender/render.py -- {shlex.quote(rel)} {q} 2>&1"])
+    back = subprocess.run(["ssh", host, f"cd {there} && tar cf - {shlex.quote(rel)}/renders"], stdout=subprocess.PIPE, check=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(back)) as t:
+        t.extractall(ROOT, filter="data")
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("step", choices=["model", "render", "all"])
+    a.add_argument("project")
+    a.add_argument("--local", action="store_true")
+    a.add_argument("--preview", action="store_true")
+    a, rest = a.parse_known_args()
+    project = Path(a.project).resolve()
+    if a.step == "all":
+        sh([PY, "tools/drawing.py", project])
+    if a.step in ("model", "all"):
+        model(project)
+    if a.step in ("render", "all"):
+        render(project, rest, a.local)
+
+
+if __name__ == "__main__":
+    main()

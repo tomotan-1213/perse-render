@@ -41,6 +41,28 @@ def pieces(poly, pat, name):
     return out
 
 
+def wanted(s):
+    """scene.yaml に出てくる素材と、必要な解像度。"""
+    out = {"textures": {}, "hdris": {}, "models": {}}
+
+    def add(kind, name, res):
+        have = out[kind].setdefault(name, [])
+        if res not in have:
+            have.append(res)
+    for r in [*(s.get("materials") or {}).values(), *(v for v in (s.get("ground") or {}).values() if isinstance(v, dict))]:
+        if r.get("tex"):
+            add("textures", r["tex"], r.get("res", "2k"))
+    for q in (s.get("shots") or {}).values():
+        add("hdris", q["sky"], "4k"), add("hdris", q["sky"], "8k")
+    n = s.get("neighbors") or {}
+    for q in [*(s.get("props") or []), *(s.get("plants") or {}).values(), *((n.get("trees") or {}).get("kinds") or [])]:
+        if q.get("model"):
+            add("models", q["model"], q.get("res", "2k"))
+    if n.get("hedge_model"):
+        add("models", n["hedge_model"], "2k")
+    return out
+
+
 def prepare(project):
     project = Path(project)
     d = json.loads((project / "work" / "shapes.json").read_text(encoding="utf-8"))
@@ -61,5 +83,6 @@ def prepare(project):
             if t["kind"] == "downlight":
                 c = c.difference(Point(o["at"]).buffer(t["diameter"] / 2, 16))
         s["ceilings"][r["name"]] = [t for g in building.polys(c) for t in building.tris(g)]
+    s["assets"] = wanted(s)
     (project / "work" / "scene.json").write_text(json.dumps(s, ensure_ascii=False, default=str), encoding="utf-8")
     return s
