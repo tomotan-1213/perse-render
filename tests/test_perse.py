@@ -1,0 +1,95 @@
+"""例題を使った確認。Blender を動かすので、全部で1分ほどかかる。"""
+import importlib.util
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import building  # noqa: E402
+import run  # noqa: E402
+
+DEMO = ROOT / "examples" / "demo-house"
+
+
+def step(cmd):
+    return subprocess.run([str(c) for c in cmd], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", env={**run.os.environ, "PYTHONUTF8": "1"})
+
+
+def blender(script, *args):
+    return step([run.blender(), "--background", "--factory-startup", "--python-exit-code", "3", "--python", ROOT / "tools" / "blender" / script, "--", *args])
+
+
+def make(tmp, *swap):
+    """例題を写し、寸法データの一部を書き換えて、モデルと照合までを通す。"""
+    p = tmp / "case"
+    p.mkdir()
+    shutil.copytree(DEMO / "drawings", p / "drawings")
+    text = (DEMO / "building.yaml").read_text(encoding="utf-8")
+    for a, b in swap:
+        assert a in text
+        text = text.replace(a, b, 1)
+    (p / "building.yaml").write_text(text, encoding="utf-8")
+    shutil.copy(DEMO / "scene.yaml", p)
+    assert step([run.PY, "tools/drawing.py", p]).returncode == 0
+    run.prepare(p)
+    r = blender("model.py", p)
+    assert r.returncode == 0, r.stdout[-2000:]
+    return p, step([run.PY, "tools/check.py", p])
+
+
+@pytest.fixture(scope="module")
+def good(tmp_path_factory):
+    return make(tmp_path_factory.mktemp("good"))
+
+
+def test_model_matches_drawings(good):
+    p, r = good
+    c = json.loads((p / "work" / "check.json").read_text(encoding="utf-8"))
+    assert r.returncode == 0 and c["ok"] and c["dims"] > 150
+
+
+@pytest.mark.parametrize("swap", [
+    ("center: [2730, 0], along: x, width: 3510", "center: [2730, 0], along: x, width: 3500"),        # 窓の幅を 10 mm 狭く
+    ("center: [5460, 0], along: x, width: 780", "center: [5480, 0], along: x, width: 780"),          # 窓の位置を 20 mm 横へ
+    ("eave_height: 3400", "eave_height: 3405"),                                                       # 軒の高さを 5 mm 高く
+])
+def test_wrong_dimension_is_found_and_final_is_refused(tmp_path, swap):
+    p, r = make(tmp_path, swap)
+    assert r.returncode == 1 and not json.loads((p / "work" / "check.json").read_text(encoding="utf-8"))["ok"]
+    f = blender("render.py", p, "--final")
+    assert f.returncode != 0 and "本番の描画を中止" in f.stdout + f.stderr
+
+
+def test_final_is_refused_without_or_after_check(good, tmp_path):
+    p = tmp_path / "case"
+    shutil.copytree(good[0], p)
+    with open(p / "model" / "model.blend", "ab") as f:
+        f.write(b"x")
+    f = blender("render.py", p, "--final")
+    assert "照合のあとにモデルが変わっている" in f.stdout + f.stderr
+    (p / "work" / "check.json").unlink()
+    f = blender("render.py", p, "--final")
+    assert f.returncode != 0 and "まだしていない" in f.stdout + f.stderr
+
+
+def test_partial_sums_are_checked():
+    b = building.load(DEMO)
+    assert building.validate(b) == []
+    b["rooms"][0]["area"][2] += 100
+    assert building.validate(b)
+
+
+def test_sun_position():
+    """東経137・北緯35。春分の南中は高度 55 度、方位 180 度に近い。"""
+    src = (ROOT / "tools" / "blender" / "light.py").read_text(encoding="utf-8").replace("import bpy\n", "").replace("from mathutils import Vector\n", "")
+    m = importlib.util.module_from_spec(importlib.util.spec_from_loader("light_only", None))
+    exec(src, m.__dict__)
+    el, az = m.sun_position(35, 137, m.parse("2026-03-21 11:59"))
+    assert abs(el - 55.3) < 0.7 and abs(az - 180) < 1.5
+    el, az = m.sun_position(35, 137, m.parse("2026-06-21 09:00"))
+    assert 48 < el < 52 and 88 < az < 100

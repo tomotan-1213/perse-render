@@ -1,6 +1,6 @@
 """まとめて動かす入口。
 
-  python tools/run.py model  <案件>                      寸法データ → モデル → 図面との照合
+  python tools/run.py model  <案件>                      寸法データ → モデル → 図面との照合、視点を決める画面
   python tools/run.py render <案件> [--shots 名前,名前]   試し描き（小さく速い）
   python tools/run.py render <案件> --final              本番（照合に合格したモデルだけ）
   python tools/run.py render <案件> --shots 内観_昼 --view '{"at":[6100,3400,1400],"look":[1500,1200],"lens":24}'
@@ -53,6 +53,7 @@ def bl(script, *args):
 def model(project):
     prepare(project)
     bl("model.py", project)
+    bl("viewer.py", project)
     sh([PY, "tools/check.py", project])
 
 
