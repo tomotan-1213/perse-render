@@ -105,8 +105,8 @@ cameras:
   露天風呂の南から: {storey: 1F, at: [58700, -6700, 1500], look: [55900, 1000], lens: 19, horizon: 0.5}
 
 shots:
-  外観_昼: {story: "客が着き始める前の午前。連泊の客の車が止まり、部屋ごとにカーテンの開け方が違う", camera: 道路の南西から, time: "2026-11-03 10:40", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, white: 5400, look: "AgX - Medium High Contrast"}
-  外観_全景: {story: "客が着き始める前の午前。連泊の客の車が止まり、部屋ごとにカーテンの開け方が違う", camera: 南西の上空から, time: "2026-11-03 10:40", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, white: 5400, look: "AgX - Medium High Contrast"}
+  外観_昼: {story: "客が着き始める前の午前。連泊の客の車が止まり、部屋ごとにカーテンの開け方が違う", camera: 道路の南西から, time: "2026-11-03 10:40", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, samples_scale: 3, white: 5400, look: "AgX - Medium High Contrast"}
+  外観_全景: {story: "客が着き始める前の午前。連泊の客の車が止まり、部屋ごとにカーテンの開け方が違う", camera: 南西の上空から, time: "2026-11-03 10:40", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, samples_scale: 3, white: 5400, look: "AgX - Medium High Contrast"}
   外観_夕方: {story: "客が着きそろった夕方。部屋と食事処に明かりがともる", camera: 道路の南西から, time: "2026-11-03 17:12", sky: qwantani_dusk_2_puresky, sky_lux: 90, lights: true, ev: 5.2, white: 4600, tint: 0, look: "AgX - Medium High Contrast"}
   客室: {story: "着いてお茶を一口飲み、景色を眺めたあと、浴衣に着替えて大浴場へ出た二人の部屋", camera: 客室の北西から広縁側, time: "2026-11-03 14:20", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: ["5F 03 *"], ev: 8.0, white: 4500}
   ロビー: {story: "到着の多い時間。受付の途中の客は宿帳を書きかけて車へ戻り、待っている家族は売店を見に立った", camera: ロビーの南から, time: "2026-11-03 15:20", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: [1F, 2F], ev: 9.5, white: 5100}

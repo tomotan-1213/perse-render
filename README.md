@@ -5,9 +5,18 @@
 ![外観の昼。白い壁と黒い屋根の平屋](docs/figures/exterior-day.jpg)
 *図: 付属の例題（架空の平屋）を描いた外観。建物は図面どおりに作り、庭木と隣家は別に足している*
 
-| 内観・昼 | 内観・夜 | 外観・夕方 |
+![7階建てのホテルの外観](docs/figures/hotel-exterior.jpg)
+*図: もう1つの例題（架空の7階建てホテル、延べ床約 4,800 m²）*
+
+| 住宅・昼 | 住宅・夜 | 住宅・夕方 |
 |---|---|---|
 | ![LDK の昼](docs/figures/interior-day.jpg) | ![LDK の夜](docs/figures/interior-night.jpg) | ![外観の夕方](docs/figures/exterior-dusk.jpg) |
+
+| ホテル・客室 | ホテル・ロビー | ホテル・大浴場 |
+|---|---|---|
+| ![座卓とベッドのある和洋室](docs/figures/hotel-room.jpg) | ![2階まで吹き抜けのロビー](docs/figures/hotel-lobby.jpg) | ![石の浴槽の大浴場](docs/figures/hotel-bath.jpg) |
+
+人は描きません。住む人や泊まり客がたまたま席を外した一瞬として、使いかけの物を置いています。
 
 ## 仕組み
 
@@ -17,7 +26,7 @@
 ![例題の平面図。壁・窓・家具と寸法が書かれている](docs/figures/plan.png)
 *図: 入力の例。付属の例題の平面図*
 
-図面から拾った寸法を 1 つのファイル（`building.yaml`）にまとめ、そこから 3D モデルを組み立てます。できたモデルを測り直して図面と比べ、1 mm を超えて違えば本番の描画に進めません。例題では、図面の寸法 182 か所がすべて一致しました。図面に無く、仮に決めた点は一覧で示します。
+図面から拾った寸法を 1 つのファイル（`building.yaml`）にまとめ、そこから 3D モデルを組み立てます。できたモデルを測り直して図面と比べ、1 mm を超えて違えば本番の描画に進めません。例題では、図面の寸法（平屋 182 か所、ホテル 953 か所）がすべて一致しました。図面に無く、仮に決めた点は一覧で示します。
 
 ## 必要な物
 
@@ -51,7 +60,7 @@ python tools/setup.py
 python tools/run.py all examples/demo-house --preview
 ```
 
-画像は `examples/demo-house/renders/試し描き/` にできます。
+画像は `examples/demo-house/renders/試し描き/` にできます。ホテルの例題は `examples/demo-hotel` です。
 
 ## 頼み方の例
 
@@ -68,10 +77,10 @@ python tools/run.py all examples/demo-house --preview
 
 付属の例題で測った時間です。初回は、これに Blender と素材の取得（合わせて約 1.5 GB）が加わります。
 
-| PC | 試し描き 4 枚 | 本番 1 枚（3840×2160） |
-|---|---|---|
-| GPU あり（GeForce RTX 5070、Linux） | 約 1 分半（1600×900） | 約 5 分（内観の夜） |
-| GPU なし（内蔵グラフィックスのノート、Windows） | 約 8 分（960×540） | 未計測。何時間もかかる見込み |
+| PC | 住宅の試し描き 4 枚 | ホテルの試し描き 7 枚 | 本番 1 枚（3840×2160） |
+|---|---|---|---|
+| GPU あり（GeForce RTX 5070、Linux） | 約 30 秒（1600×900） | 約 2 分（1600×900） | 夕方の外観 約 4 分、客室 約 14 分 |
+| GPU なし（内蔵グラフィックスのノート、Windows） | 約 6 分半（960×540） | 約 14 分（960×540） | 未計測。何時間もかかる見込み |
 
 高速な GPU が無い PC では、試し描きの大きさを自動で小さくします。NVIDIA 以外の GPU では、まだ動作を確かめていません。準備のあとに「この PC に合わせて」と頼むと、描画の時間を測り、その PC での描き方を決めて残します。
 
@@ -97,7 +106,7 @@ python tools/run.py all examples/demo-house --preview
 |---|---|
 | `.claude/skills/` | Claude Code 用の手順 4 つ（入口、図面の読み取り、モデル、描画） |
 | `tools/` | 手順から呼ぶスクリプト |
-| `examples/demo-house/` | 例題の図面、寸法データ、見た目の設定 |
+| `examples/` | 例題 2 つ（平屋とホテル）の図面、寸法データ、見た目の設定 |
 | `projects/` | 自分の案件を置く場所 |
 | `tests/` | 自動テスト（`python tools/setup.py --dev` の後、`.venv` の Python で `-m pytest tests`） |
 

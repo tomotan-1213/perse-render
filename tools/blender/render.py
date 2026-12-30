@@ -183,7 +183,8 @@ def main():
         camera(s, v, fl, W / H)
         expose(s, q["ev"], q.get("white", 5500), q.get("look", "AgX - Base Contrast"), q.get("tint", 10 if q.get("white", 5500) >= 5000 else 0))
         c.sample_clamp_indirect = 5 * 1.2 * 2 ** q["ev"] / light.K      # 画面で真っ白になる明るさの5倍まで。まれな強い点だけを抑える
-        c.samples = round((a.samples or quality["samples"]) * q.get("samples_scale", 1))      # 夜の室内のように、ざらつきやすい画像だけ増やす
+        k = q.get("samples_scale", 1)                                   # ざらつきやすい画像だけ増やす。ざらつきは回数の平方根で減る
+        c.samples, c.adaptive_threshold = round((a.samples or quality["samples"]) * k), quality["noise"] / math.sqrt(k)
         t = time.time()
         s.render.image_settings.file_format, s.render.image_settings.color_depth = "PNG", "16" if a.final else "8"
         path = out / (n + ("_視点の確認" if a.view else "") + ".png")

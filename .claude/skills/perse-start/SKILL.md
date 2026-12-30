@@ -23,7 +23,7 @@ python tools/setup.py
 GPU の種類は自動で選ばれ、速い GPU が無い PC では試し描きが自動で小さくなる。それ以外は、測ってから決める。
 
 1. 例題の試し描きの記録（`examples/demo-house/renders/試し描き/*.json`）で、使われた装置と秒数を見る。GPU があるのに `CPU` なら、GPU のドライバを新しくしてもらう。
-2. 本番の時間を小さい絵で測る: `python tools/run.py render examples/demo-house --shots 内観_昼 --final --width 960`。3840×2160 は画素が 16 倍なので、秒数もおよそ 16 倍と見る。
+2. 本番の時間を小さい絵で測る: `python tools/run.py render examples/demo-house --shots 内観_昼 --final --width 960`。3840×2160 の秒数は、およそ 10〜15 倍と見る（ホテルの例題で 9 倍と 14 倍）。
 3. 結果に合わせて、この PC での描き方を決める。
 
 | 測った結果 | この PC での描き方 |

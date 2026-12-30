@@ -69,7 +69,7 @@ LDKの北西から: {at: [780, 4650, 1350], look: [2750, 1000], lens: 22, horizo
 | ev | 露出。晴れた外 13〜14、昼の室内 8.5〜9.5、夜の室内 5〜6、夕方の外 5.5〜6.5 |
 | white・tint | 白の基準の色温度と、緑〜赤紫の補正 |
 | look | 階調。`AgX - Base Contrast`、強めは `AgX - Medium High Contrast` |
-| samples_scale | 計算回数の倍率。夜の室内のようにざらつく画像だけ増やす |
+| samples_scale | 計算回数の倍率。ざらつく画像だけ増やす。時間もほぼ同じ倍率で延びる。昼の外観は 3 がよい |
 
 `preview:`・`final:` に `width`・`height`・`samples`・`noise` を書くと、試し描き・本番の大きさと計算の量を変えられる。
 

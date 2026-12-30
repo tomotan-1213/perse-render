@@ -90,9 +90,9 @@ shots:
   # 子どものいる家族の、休日の朝。朝食のあと、親は雑誌を置いて台所の奥へ、子は積み木をそのままにして庭へ出た
   内観_昼: {story: "子どものいる家族の、休日の朝。朝食のあと、親は雑誌を置いて台所の奥へ、子は積み木をそのままにして庭へ出た", camera: LDKの北西から庭側, time: "2026-11-03 10:40", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.2, lights: false, ev: 9.0, white: 5700}
   # 夕食の支度の途中。皿を並べ、鍋を火にかけたまま、家族を呼びに行った
-  内観_夜: {story: "夕食の支度の途中。皿を並べ、鍋を火にかけたまま、家族を呼びに行った", camera: LDKの南西からキッチン側, time: "2026-11-03 17:25", sky: qwantani_dusk_2_puresky, sky_lux: 12, samples_scale: 3, lights: [LDK, 廊下], ev: 5.2, white: 2800, tint: -16}
+  内観_夜: {story: "夕食の支度の途中。皿を並べ、鍋を火にかけたまま、家族を呼びに行った", camera: LDKの南西からキッチン側, time: "2026-11-03 17:25", sky: qwantani_dusk_2_puresky, sky_lux: 12, lights: [LDK, 廊下], ev: 5.2, white: 2800, tint: -16}
   # 休日の朝。洗濯物を干し終え、庭の水やりの途中で家の裏へ回った
-  外観_昼: {story: "休日の朝。洗濯物を干し終え、庭の水やりの途中で家の裏へ回った", camera: 道路の南西から, time: "2026-11-03 10:20", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, white: 5400, look: "AgX - Medium High Contrast"}
+  外観_昼: {story: "休日の朝。洗濯物を干し終え、庭の水やりの途中で家の裏へ回った", camera: 道路の南西から, time: "2026-11-03 10:20", sky: kloofendal_48d_partly_cloudy_puresky, cloud: 0.15, lights: false, ev: 13.0, samples_scale: 3, white: 5400, look: "AgX - Medium High Contrast"}
   # 夕食の時間。家族は家の中にいる
   外観_夕方: {story: "夕食の時間。家族は家の中にいる", camera: 道路の正面から, time: "2026-11-03 17:15", sky: qwantani_dusk_2_puresky, sky_lux: 90, lights: true, ev: 5.5, white: 4700, tint: 4, look: "AgX - Medium High Contrast"}
 
