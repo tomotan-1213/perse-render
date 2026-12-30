@@ -410,7 +410,7 @@ def car(m, A, B, H, f, q):
         for s in (-1, 1):
             x, y, r = a - A * u, s * (b - 12), H * 0.215 if not van else H * 0.18
             for r1, w, d, mat in ((r + 34, 60, 8, "@黒"), (r, 190, 10, "@タイヤ"), (r * 0.66, 60, 14, "@アルミ"), (r * 0.16, 40, 17, "@黒")):
-                m.tube([(x, y - s * w, r), (x, y + s * d, r)], r1, mat, 36)
+                m.tube([(x, y - s * w, max(r, r1)), (x, y + s * d, max(r, r1))], r1, mat, 36)
             for k in range(5):
                 t = 2 * math.pi * k / 5
                 m.tube([(x + r * 0.36 * math.cos(t), y + s * 13, r + r * 0.36 * math.sin(t)), (x + r * 0.36 * math.cos(t), y + s * 15.5, r + r * 0.36 * math.sin(t))], r * 0.13, "@黒", 14)

@@ -125,3 +125,8 @@ def test_viewer_defines_every_function_it_calls():
     js = (ROOT / "tools/viewer.html").read_text(encoding="utf-8").split("<script>")[1]
     for name in ("start", "go", "sync", "show", "draw", "size", "loop"):
         assert js.count(f"function {name}(") == 1, name
+
+
+def test_life_shapes_and_cloth():
+    r = step([run.blender(), "--background", "--factory-startup", "--python-exit-code", "3", "--python", ROOT / "tests" / "life_shapes.py"])
+    assert "小物の形: 合格" in r.stdout, r.stdout[-800:] + r.stderr[-800:]
