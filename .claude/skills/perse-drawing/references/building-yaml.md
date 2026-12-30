@@ -130,3 +130,64 @@ conflicts:                 # 図面どうしの食い違い
 | pocket | 引込み戸 | slide |
 | folding | 折れ戸（収納） | |
 | bath_fold | 浴室の折れ戸 | |
+| curtain | 大きなガラス面（カーテンウォール・連窓） | cols（列の数）、rows（無目の高さ。穴の下端から）、glass |
+| auto | 引分け自動ドア | glass |
+| double | 両開き戸 | swing |
+| elevator | エレベーターの扉 | swing（乗り場の側の方角） |
+| shoji・fusuma | 障子・襖 | panels、grid（障子の組子 [横, 縦]） |
+| open | 戸の無い、枠だけの開口 | |
+
+## 複数階の書き方
+
+`levels`・`walls`・`openings`・`rooms`・`fixtures`・`furniture`・`lights`・`electrical` を階ごとに `storeys` に、屋根を `roofs` に書く。ほかの項目は平屋と同じ。10階まで。
+
+```yaml
+units:                     # 客室の型。位置は型の南西の隅から。1回だけ書く
+  A:
+    size: [7000, 7400]
+    walls: [{from: [x, y], to: [x, y], thickness: 130}]     # 型の中の間仕切りだけ。客室の境と廊下の壁は階に書く
+    openings: [...]        # rooms・fixtures・furniture・lights も同じ書き方
+storeys:                   # 下の階から順に
+  - name: 1F
+    fl: 300                # この階の床。GL から。階の中の高さは、すべてこの fl から
+    exterior_finish: 仕上げ名                 # 階ごとに変わるとき
+    walls:
+      exterior:            # 棟が離れている階は、多角形を複数書く。重ねない
+        - {path: [[x, y], ...], outside: 120, inside: 100, finish: 仕上げ名}   # finish は、この多角形だけ違うとき
+      interior: [...]
+    openings: [...]        # 2階分の高さの窓は、下の階に1つだけ書く
+    rooms:
+      - {name: ロビー, area: [...], floor: 0, ceiling: 2700, open: true, finish: {...}}     # 上が吹き抜け。天井を作らない（ceiling は書く）
+    columns: [{at: [x, y], size: [600, 600], finish: 仕上げ名}]
+    stairs:                # この階から上の階へ上る階段
+      - {name: 階段, area: [x0, y0, x1, y1], up: north, kind: return, steps: 24, landing: 1300, gap: 100, turn: east, rail: both, rail_kind: glass, finish: {tread: 仕上げ名, side: 仕上げ名}}
+      # kind は straight か return（折り返し）。up は上り始めに進む方角、turn は折り返して移る側、steps は蹴上げの数
+  - name: 2F
+    fl: 4500
+    rooms:
+      - {name: 吹き抜け, area: [...], void: true, floor: 0, ceiling: 2600, finish: {wall: 仕上げ名, ceiling: 仕上げ名}}   # 床を作らない。下の階の open と同じ範囲にする
+    railings: [{path: [[x, y], [x, y]], height: 1100, kind: glass}]   # kind は glass・bars・wall。wall は thickness と finish も書く
+    balconies: [{name: バルコニー, area: [x0, y0, x1, y1], top: 0, thickness: 200, finish: {top: 仕上げ名, side: 仕上げ名}}]   # area は外壁の面から
+  - name: 3F
+    fl: 8500
+    place:                 # 客室の型を置く。as は部屋番号、at は置いた後の南西の隅、mirror は x（東西に裏返す）・y・xy
+      - {unit: A, as: "01", at: [0, 0]}
+      - {unit: A, as: "02", at: [7000, 0], mirror: x}
+  - {name: 4F, fl: 11800, same_as: 3F}        # 3階と同じ。違う項目だけ書き足すと、その項目が丸ごと置き換わる
+roofs:                     # 何枚でも。storey は、その屋根が載る階
+  - {name: 本館, storey: 7F, kind: flat, area: [x0, y0, x1, y1], top: 25100, parapet: 800, thickness: 200, finish: {top: 仕上げ名, coping: 仕上げ名}}
+```
+
+屋根の `area` は外壁の芯で囲む長方形（陸屋根だけ、直角の多角形も可）。`kind` ごとに要る項目は次のとおり。
+
+| kind | 形 | 要る項目（ほかに finish の top・fascia・soffit） |
+|---|---|---|
+| gable | 切妻 | eave_height、slope、thickness、ridge_along、eaves、verges |
+| hip | 寄棟 | eave_height、slope、thickness、eaves |
+| irimoya | 入母屋 | eave_height、slope、thickness、eaves、ridge_along、gable: {inset: 外壁の芯から破風の壁まで, verge: 破風の出} |
+| shed | 片流れ・下屋・庇 | eave_height（低い側の芯の位置）、slope、thickness、high（高い側の方角）、eaves、verges |
+| flat | 陸屋根 | top（仕上げ面。GL から）、parapet（笠木の上端まで）、thickness |
+
+瓦は `tile: [幅, 長さ]`、金属の立てはぜは `seam: 働き幅`。上の階や隣の屋根に当たる所は自動で切り取る。
+
+`views` の平面図・天井伏図には `storey: 1F`、基準階の図には `storey: [3F, 4F]` を書く。配置図は `kind: site`。

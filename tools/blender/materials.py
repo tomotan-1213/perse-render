@@ -22,6 +22,9 @@ BASE = {
     "@印": {"color": "#8a8a88", "rough": 0.5}, "@画面": {"color": "#050506", "rough": 0.12, "coat": 0.4}, "@椅子の座": {"color": "#77736c", "rough": 0.95, "grain": [1.6, 0.3], "sheen": 0.3},
     "@白い布": {"color": "#e9e6df", "rough": 0.95, "grain": [1.4, 0.25], "sheen": 0.2},
     "@発光面": {"color": "#f2f2f0", "rough": 0.5}, "@電球": {"color": "#f4f3ee", "rough": 0.3}, "@乳白カバー": {"color": "#f4f3ef", "rough": 0.35},
+    "@ステンレス": {"color": "#b4b4b3", "rough": 0.28, "metal": 1, "bevel": 0.8}, "@造作の木": {"color": "#4a3527", "rough": 0.45, "bevel": 1},
+    "@襖の縁": {"color": "#1f1a17", "rough": 0.3, "bevel": 1}, "@襖の引手": {"color": "#3a3128", "rough": 0.35, "metal": 0.8}, "@障子紙": {"kind": "paper", "color": "#f1ede2"},
+    "@段鼻": {"color": "#4c4b49", "rough": 0.7}, "@手すり": {"color": "#8f9091", "rough": 0.3, "metal": 1, "bevel": 1}, "@手すり子": {"color": "#8f9091", "rough": 0.3, "metal": 1}, "@板ガラス": {"kind": "glass"},
     "@ペンダントの外側": {"color": "#23241f", "rough": 0.4, "metal": 0.2}, "@ペンダントの内側": {"color": "#efeee9", "rough": 0.6},
 }
 
@@ -206,6 +209,13 @@ def tint(mat, hue=0.0, sat=1.0, val=1.0):
             t.links.new(a, h.inputs["Color"]), t.links.new(h.outputs[0], b)
 
 
+def paper(mat, color):
+    """障子紙。半分は裏へ光が抜ける。"""
+    n = Nodes(mat)
+    q = {"Color": (*linear(color), 1)}
+    n.out(n("ShaderNodeMixShader", {0: 0.5, 1: n("ShaderNodeBsdfDiffuse", q).outputs[0], 2: n("ShaderNodeBsdfTranslucent", q).outputs[0]}).outputs[0])
+
+
 def plain(mat, color, rough=0.5, metal=0):
     surface(mat, {"color": color, "rough": rough, "metal": metal}, None)
 
@@ -214,6 +224,8 @@ def make(mat, r, root):
     kind = r.get("kind", "surface")
     if kind == "surface":
         surface(mat, r, root)
+    elif kind == "paper":
+        paper(mat, r["color"])
     else:
         glass(mat, kind == "frosted")
 
