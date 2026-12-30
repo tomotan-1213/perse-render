@@ -16,7 +16,8 @@
 
 ## 場所
 
-- `tools/setup.py`: 道具の準備（最初に1回）
+- `.claude/skills/`: 手順。最初に perse-start を読む
+- `tools/setup.py`: 道具の準備（最初に1回）。`tools/run.py`: まとめて動かす入口
 - `examples/demo-house/drawings/`: 架空の平屋のデモ図面（PDF と DXF）
 - `examples/demo-house/make/`: デモ図面を作るスクリプト。**寸法データを作るときは読まない**（図面だけから読み取らないと、照合の意味が無くなる）
 - `docs/specs/`: 合格基準と進み具合
