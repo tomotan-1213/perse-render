@@ -98,7 +98,7 @@ def camera(s, v, fl, aspect):
 def expose(s, ev, wb, look, tint):
     v = s.view_settings
     v.view_transform, v.look = "AgX", look
-    v.exposure = math.log2(light.K / (1.2 * 2 ** ev))
+    s.cycles.film_exposure, v.exposure = light.K / (1.2 * 2 ** ev), 0      # 計算の側で掛ける。後から掛けると、打ち切りの判定が露出前の明るさで行われ、暗い場面ほどざらつく
     v.use_white_balance, v.white_balance_temperature, v.white_balance_tint = True, wb, tint
 
 
